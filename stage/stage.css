@@ -1,0 +1,16 @@
+/* 戰鬥舞台模式：舊圖隱藏（仍保留排版與動畫，供 Phaser 精靈鏡像位置） */
+body.stage3.stH #hero2,
+body.stage3.stH .afterimg{visibility:hidden}
+body.stage3.stM #mob{visibility:hidden}
+/* Phaser 接手後，這些舊 DOM 打擊特效改由舞台畫，隱藏避免重複 */
+body.stage3 .slash,
+body.stage3 .impact,
+body.stage3 .shard,
+body.stage3 .speedlines{display:none !important}
+/* 技能名稱：縮小並下移，不再蓋住血條與連擊條 */
+body.stage3 .comboBig{top:36%;font-size:clamp(18px,3.4vw,30px);letter-spacing:1px}
+/* 新生成的四張戰場背景（缺檔時 CSS 會自動退回 battle.html 的舊背景） */
+body.stage3 .field.sc1 .scene .pic{background-image:url(../assets2/bg_sc1.webp)}
+body.stage3 .field.sc2 .scene .pic{background-image:url(../assets2/bg_sc2.webp)}
+body.stage3 .field.sc3 .scene .pic{background-image:url(../assets2/bg_sc3.webp)}
+body.stage3 .field.sc4 .scene .pic{background-image:url(../assets2/bg_sc4.webp)}

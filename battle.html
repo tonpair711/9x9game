@@ -1399,8 +1399,8 @@ body.playing .combat{display:flex}
   .modalbox{padding:18px 14px 14px}
 }
 </style>
-<link rel="stylesheet" href="assets/skin2.css?v=20261127v">
-<script src="assets/chrome-icons.js?v=20261127v" defer></script>
+<link rel="stylesheet" href="assets/skin2.css?v=20261128a">
+<script src="assets/chrome-icons.js?v=20261128a" defer></script>
 </head>
 <body>
 <h1>勇 者 出 擊</h1>
@@ -1716,8 +1716,8 @@ body.playing .combat{display:flex}
   </div>
 </div>
 
-<script src="assets/common.js?v=20261127v"></script>
-<script src="assets/topics-extra.js?v=20261127v"></script>
+<script src="assets/common.js?v=20261128a"></script>
+<script src="assets/topics-extra.js?v=20261128a"></script>
 <script>Topic.lang = true;   /* 這一頁做得起注音／字母題（2026-08-27） */</script>
 <script>
 /* 2026-08-30：這幾隻只有攻擊逐幀、沒有待機逐幀（SPR 字典本身要到後面才宣告，
@@ -5365,6 +5365,18 @@ paintHeroBar();
 
   initEngine();
 })();
+</script>
+<!-- 2026-11-28：Phaser 戰鬥舞台（預設開啟，?stage=old 退回舊畫面，見 stage/stage.js） -->
+<script>
+if(!/[?&]stage=old(&|$)/.test(location.search)){
+  const v = (typeof GAME_VERSION !== 'undefined') ? GAME_VERSION : '0';
+  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'stage/stage.css?v=' + v; document.head.appendChild(css);
+  const a = document.createElement('script'); a.src = 'stage/phaser.min.js?v=' + v;
+  const files = ['stage.js', 'fx-lib.js', 'skill-fx.js', 'hero-motion.js', 'mob-motion.js', 'hooks.js'];
+  const next = () => { const f = files.shift(); if(!f) return; const b = document.createElement('script'); b.src = 'stage/' + f + '?v=' + v; b.onload = next; document.body.appendChild(b); };
+  a.onload = next;
+  document.body.appendChild(a);
+}
 </script>
 </body>
 </html>

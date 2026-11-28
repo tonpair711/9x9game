@@ -1,0 +1,76 @@
+/* 接線：在不改 battle.html 呼叫端的前提下，把戰鬥函式換成走 Phaser 的版本。
+   做法是函式包裝（先留原函式，素材缺或舞台沒就緒時退回原樣）。必須最後載入。 */
+(function(){
+  'use strict';
+  const S = window.Stage3; if(!S || !S.skills) return;
+  const live = () => !!(S.scene && S.scene.hero && S.scene.hero.visible && S.scene.mob.visible);
+  let curSkill = null;
+
+  const _use = useSkill;
+  useSkill = function(key){
+    curSkill = SKILLS.find(s => s.key === key) || null;
+    try{ return _use.apply(this, arguments); } finally { curSkill = null; }
+  };
+
+  const _cast = heroCast;
+  heroCast = function(onHit, castKey, dash){
+    const def = curSkill && S.skills[curSkill.key];
+    if(!def || !live()) return _cast.apply(this, arguments);
+    skillBusyUntil = performance.now() + def.total;
+    S.runSkill(curSkill);
+    S.pose(def);
+    setTimeout(() => { onHit && onHit(); }, def.T);                 // 傷害在命中點結算，跟畫面同一瞬間
+  };
+
+  /* 技能的舊式特效（序列幀）改由上面的時間軸負責，這裡擋掉；法術連段等其他呼叫維持原樣 */
+  const _fx = playFx;
+  playFx = function(key, pt, opt){
+    if(live() && opt && SKILLS.some(s => s.fx === opt)) return null;
+    return _fx.apply(this, arguments);
+  };
+
+  const _swing = heroSwing;
+  heroSwing = function(onHit, tier){
+    if(live()) S.swingFx(tier);
+    return _swing.apply(this, arguments);
+  };
+
+  const _hit = hitEffect;
+  hitEffect = function(crit, weak, lethal){
+    if(live()) S.mobHit(crit);
+    return _hit.apply(this, arguments);
+  };
+
+  const _hurt = heroHurtAnim;
+  heroHurtAnim = function(){
+    if(live()) S.heroHurt();
+    return _hurt.apply(this, arguments);
+  };
+
+  const _shards = shards;
+  shards = function(pt, n, crit, dir){
+    if(live()){ S.hitBurst(crit, dir); return; }
+    return _shards.apply(this, arguments);
+  };
+  const _impact = impactAt;
+  impactAt = function(pt){ if(!live()) return _impact.apply(this, arguments); };
+
+  const _mAtk = mobAttack;
+  mobAttack = function(){ if(live()) S.mobAttackFx(); return _mAtk.apply(this, arguments); };
+
+  const _boss = bossIntro;
+  bossIntro = function(){ if(live()) setTimeout(() => S.bossLand(), 500); return _boss.apply(this, arguments); };
+
+  const _death = deathBurst;
+  deathBurst = function(){ if(live()) S.deathFx(); return _death.apply(this, arguments); };
+
+  /* 回血數字出現在主角身上（原本一律在怪物那側） */
+  const _dmg = dmgText;
+  dmgText = function(text, crit){
+    _dmg.apply(this, arguments);
+    if(String(text).charAt(0) === '+'){
+      const els = W().querySelectorAll('.dmg'), d = els[els.length - 1];
+      if(d){ d.style.right = ''; d.style.left = (14 + Math.random() * 12) + '%'; }
+    }
+  };
+})();

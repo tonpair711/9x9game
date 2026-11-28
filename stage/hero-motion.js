@@ -1,0 +1,91 @@
+/* 主角與怪物的動作：全部用補間改 S.off / S.mOff（疊加在 DOM 鏡像位置之上）。
+   施法三種姿態：ranged 原地蓄力＋前刺、dash 衝到怪物面前、self 對自己（回血）。
+   另有普通攻擊的刀光與殘影、命中閃白與擠壓、受擊震退。 */
+(function(){
+  'use strict';
+  const S = window.Stage3; if(!S || !S.fx) return;
+  const L = S.fx, ADD = Phaser.BlendModes.ADD;
+  const reset = (o) => Object.assign(o, { x:0, y:0, sx:1, sy:1, rot:0 });
+
+  /* 受擊閃光：同一張圖疊一層單色剪影，快速淡出（比直接改原圖色調柔和，不會整顆過曝） */
+  function flashOver(sc, spr, color, a0, ms){
+    const g = sc.add.image(spr.x, spr.y, spr.texture.key).setOrigin(.5, 1).setScale(spr.scaleX, spr.scaleY).setAngle(spr.angle)
+      .setTintFill(color).setAlpha(a0).setDepth(spr.depth + 1);
+    sc.tweens.add({ targets: g, alpha: 0, duration: ms, ease: 'Quad.easeOut', onComplete: () => g.destroy() });
+  }
+
+  S.pose = function(def){
+    const sc = S.scene; if(!sc) return;
+    const o = S.off, T = def.T, u = S.u;
+    sc.tweens.killTweensOf(o); reset(o);
+    const back = { x:0, y:0, sx:1, sy:1, rot:0, duration:320, ease:'Back.easeOut' };
+    if(def.pose === 'dash'){
+      const dx = (S.mp.x - S.hp.x) / u - 70;                         // 停在怪物面前一小段距離
+      let lastGhost = 0;
+      sc.tweens.chain({ targets:o, tweens:[
+        { x:-14, sx:1.06, sy:.92, duration:T * .42, ease:'Sine.easeIn' },
+        { x:dx, sx:1.1, sy:.94, rot:3, duration:T * .58, ease:'Cubic.easeIn',
+          onUpdate: () => { const t = sc.time.now; if(t - lastGhost > 38){ lastGhost = t; L.ghost(sc, sc.hero, 0x9fd2ff, 300); } } },
+        { x:dx + 10, sx:1.04, sy:.98, rot:0, duration:90, ease:'Quad.easeOut' },
+        Object.assign({}, back, { duration:380, ease:'Cubic.easeInOut', delay:120 })
+      ] });
+    }else if(def.pose === 'self'){
+      sc.tweens.chain({ targets:o, tweens:[
+        { y:-9, sx:.98, sy:1.04, duration:T, ease:'Sine.easeInOut' },
+        Object.assign({}, back, { duration:420 })
+      ] });
+    }else{                                                           // ranged
+      sc.tweens.chain({ targets:o, tweens:[
+        { x:-9, sx:1.05, sy:.92, rot:-3, duration:T - 170, ease:'Sine.easeIn' },
+        { x:18, sx:1.07, sy:.96, rot:4, duration:100, ease:'Cubic.easeOut' },
+        Object.assign({}, back, { delay:80, duration:340 })
+      ] });
+    }
+  };
+
+  /* 普通攻擊：DOM 時間軸仍負責位移，這裡補殘影與刀光（命中點 248ms） */
+  S.swingFx = function(tier){
+    const sc = S.scene; if(!sc || !sc.hero.visible) return;
+    const col = tier >= 2 ? 0x9fd2ff : 0xffe9a8;
+    L.after(sc, 130, () => L.ghost(sc, sc.hero, col, 280));
+    L.after(sc, 190, () => L.ghost(sc, sc.hero, col, 280));
+    L.after(sc, 248, () => {
+      const g = sc.add.image(S.mp.x - 16 * S.u, S.mp.y, 'crescent').setTint(col).setBlendMode(ADD).setDepth(21).setScale(.25 * S.u).setRotation(-.5);
+      sc.tweens.add({ targets:g, scale:1.15 * S.u * (tier >= 2 ? 1.25 : 1), alpha:0, duration:260, ease:'Cubic.easeOut', onComplete:() => g.destroy() });
+    });
+  };
+
+  /* 怪物受擊：白色短閃（約 80ms）後回到原色，加一下擠壓，不再整顆過曝 */
+  S.mobHit = function(crit){
+    const sc = S.scene; if(!sc || !sc.mob.visible) return;
+    const m = sc.mob, o = S.mOff;
+    sc.tweens.killTweensOf(o); reset(o);
+    flashOver(sc, m, crit ? 0xfff3b0 : 0xffffff, crit ? .8 : .65, crit ? 170 : 130);
+    sc.tweens.chain({ targets:o, tweens:[
+      { sx:crit ? 1.2 : 1.12, sy:crit ? .8 : .88, duration:70, ease:'Quad.easeOut' },
+      { sx:1, sy:1, duration:260, ease:'Back.easeOut' }
+    ] });
+  };
+
+  /* 主角受擊：紅色閃一下、往後仰再彈回 */
+  S.heroHurt = function(){
+    const sc = S.scene; if(!sc || !sc.hero.visible) return;
+    const h = sc.hero, o = S.off;
+    sc.tweens.killTweensOf(o); reset(o);
+    flashOver(sc, h, 0xff6a6a, .7, 160);
+    sc.tweens.chain({ targets:o, tweens:[
+      { x:-12, rot:-8, sx:.96, sy:1.04, duration:90, ease:'Quad.easeOut' },
+      { x:0, rot:0, sx:1, sy:1, duration:360, ease:'Back.easeOut' }
+    ] });
+    L.burst(sc, S.hp.x, S.hp.y, { tex:'dot', tint:[0xff6a6a, 0xffffff], n:8, min:30, max:110, life:380, size:.45 });
+  };
+
+  /* 命中碎片與衝擊環（取代 DOM 的 shards／impactAt） */
+  S.hitBurst = function(crit, dir){
+    const sc = S.scene; if(!sc) return;
+    const p = dir === -1 ? S.hp : S.mp, u = S.u;
+    L.burst(sc, p.x, p.y, { tex:'spark', tint: crit ? [0xffffff, 0xffe066] : [0xffffff, 0xffd9a0], n: crit ? 12 : 6, min:50, max: crit ? 220 : 140, life:420, size:.5, rot:true,
+      angle: dir === -1 ? { min:150, max:210 } : { min:-50, max:50 } });
+    L.ring(sc, p.x, p.y, crit ? 0xffe066 : 0xffffff, 6 * u, (crit ? 60 : 42) * u, 300, .85);
+  };
+})();

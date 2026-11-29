@@ -101,13 +101,14 @@
       const sway = phase ? Math.sin(time / 1000 * 1.7 + phase) * 1.6 : 0;             // 怪物左右輕晃
       const bob = (phase ? Math.sin(time / 1000 * 2.1 + phase) * 3 : Math.sin(time / 1000 * 2.4) * 1.5) * S.u;   // 上下浮動
       S.u = this.scale.height / 300;
-      const px = (r.left - wr.left + r.width / 2) * k + off.x * S.u, py = (r.bottom - wr.top) * k + off.y * S.u - Math.abs(bob) * .5;
+      const px = (r.left - wr.left + r.width / 2) * k + off.x * S.u; let py = (r.bottom - wr.top) * k + off.y * S.u - Math.abs(bob) * .5;
       /* 手機窄畫面：怪物（尤其橫向的幽靈、蛇）會佔掉半個戰場，擠到主角身上。
          怪物寬度限制在畫面 36%，並貼右緣（留 6px）；主角不受影響 */
       let fit = 1, pxx = px;
       if(phase){
-        const cw = this.scale.width, dw = baseW * kx * off.sx, lim = cw * .36;
-        if(dw > lim) fit = lim / dw;
+        const cw = this.scale.width, boss = (typeof mob !== 'undefined' && mob && mob.boss), big = boss ? 1.38 : 1.08;   // Boss 比一般怪大一截才有氣勢
+        const dw = baseW * kx * off.sx * big, lim = cw * (boss ? (cw < 500 ? .40 : .46) : .36);
+        fit = big; if(dw > lim) fit = big * lim / dw;
         const half = dw * fit / 2;
         pxx = Math.max(px, Math.min(cw - half - 6, cw * .72));
         if(px > cw - half - 6) pxx = Math.min(px, cw - half - 6);

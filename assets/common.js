@@ -12,7 +12,7 @@
    每次要發布（`publish.ps1 -Go`）前先確認這個數字有沒有跟著這次的改動更新，
    跟共用檔的 `?v=` 快取版號是兩件事——`?v=` 只是防瀏覽器快取，這個號碼是給
    Steve／玩家回報問題時對版本用的，八頁角落都看得到（見 common.js 的 pagectrl）。 */
-const GAME_VERSION = '1.3.100';
+const GAME_VERSION = '1.3.101';
 
 const $ = id => document.getElementById(id);
 
@@ -1698,17 +1698,17 @@ const ComboMagic = {
     d.setAttribute('role', 'alert');
     d.style.cssText = 'position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:9999;' +
       'max-width:min(92vw,420px);display:flex;gap:10px;align-items:center;padding:10px 14px;' +
-      'border-radius:14px;background:#2a1636f2;border:1px solid #f6c453;color:#ffe9a8;' +
+      'border-radius:6px;background:#fff;border:1px solid #1e3a5f;color:#1a1a1a;' +
       'font:700 14px/1.4 inherit;box-shadow:0 8px 24px #000a';
     const t = document.createElement('span');
     t.textContent = '小勇士，遊戲打了個瞌睡！（錯號 ' + code + '）';
     const r = document.createElement('button');
     r.textContent = '重新載入'; r.style.cssText = 'padding:6px 10px;border-radius:10px;border:0;' +
-      'background:#f6c453;color:#3a2200;font:800 13px inherit;cursor:pointer;white-space:nowrap';
+      'background:#1e3a5f;color:#fff;font:800 13px inherit;cursor:pointer;white-space:nowrap';
     r.onclick = () => location.reload();
     const x = document.createElement('button');
     x.textContent = '×'; x.setAttribute('aria-label', '關閉');
-    x.style.cssText = 'border:0;background:none;color:#ffe9a8;font:800 18px inherit;cursor:pointer';
+    x.style.cssText = 'border:0;background:none;color:#5c5c5c;font:800 18px inherit;cursor:pointer';
     x.onclick = () => d.remove();
     d.append(t, r, x); document.body.appendChild(d);
   }

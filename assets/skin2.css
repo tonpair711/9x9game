@@ -366,3 +366,15 @@ select,input,textarea{font-size:16px!important}
 .userbar button{white-space:nowrap}
 .userbar span{flex:1 1 90px}
 .modalbox .btn.dangerbtn{background:#b3261e!important;color:#fff!important;border-color:#b3261e!important;box-shadow:0 3px 0 #7d1a15!important}
+/* 商用標準：手機不用捲動就能按到全部答案鈕（390x780、375x667、360x640 實測原本會超出畫面 4～63px）。
+   做法：戰場降低高度、頂部資訊列收成一排、戰鬥對話框變矮；寬度夠高度也夠的手機不受影響 */
+@media (max-width:520px){
+  .topbar .lvchip .expbar{width:46px;flex:none}
+  .topbar .chip{padding:6px 7px}
+  .topbar .iconbtn,.topbar .bagbtn{min-width:40px;min-height:40px;padding:8px}
+  .field{height:min(37dvh,330px)!important}
+}
+@media (max-width:520px) and (max-height:760px){
+  .field{height:min(34dvh,330px)!important}
+  .combatLog{height:34px!important;font-size:13px}
+}

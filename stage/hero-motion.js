@@ -123,7 +123,7 @@
     const sc = S.scene; if(!sc || !sc.hero.visible || !sc.mob.visible) return;
     const col = L.rgb(sp.color || '#ffd76a'), u = S.u;
     const hx = S.hp.x, hy = S.hp.y, mx = S.mp.x, my = S.mp.y;
-    S.setPose && S.setPose('cast', 700);
+    S.setPose && S.setPose(S.castPoseFor(sp && sp.color), 700);
     L.ring(sc, hx, hy + 40 * u, col, 10 * u, 70 * u, 420, .8);
     L.gather(sc, hx + 34 * u, hy - 20 * u, col, 260, 46);
     L.after(sc, 120, () => L.ring(sc, hx, hy + 40 * u, col, 14 * u, 52 * u, 360, .7));

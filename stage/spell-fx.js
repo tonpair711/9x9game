@@ -201,7 +201,7 @@
   S.spellFx = function(sp){
     const sc = S.scene; if(!sc || !sc.hero.visible || !sc.mob.visible) return;
     const c = { sc, u: S.u, col: L.rgb(sp.color || '#ffd76a'), hx: S.hp.x, hy: S.hp.y, mx: S.mp.x, my: S.mp.y };
-    S.setPose && S.setPose('cast', 700);
+    S.setPose && S.setPose(S.castPoseFor(sp.color), 700);
     (K[sp.key] || K.default)(c);
   };
 })();

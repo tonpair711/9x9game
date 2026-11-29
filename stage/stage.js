@@ -21,6 +21,12 @@
   window.Stage3 = S;
   /* 切換主角姿勢，ms 毫秒後自動回待機（時間用 Phaser 的時鐘） */
   S.setPose = function(name, ms){ const sc = S.scene; if(sc) S.pose2 = { seq: [[name, ms]], t0: sc.time.now, until: sc.time.now + ms }; };
+  /* 施法姿勢圖自帶紅色魔法陣：只有暖色（紅橙黃粉）技能用它，冷色（冰、雷、毒、星辰、治療）改用揮擊姿勢，不然冰技能會冒出紅圈 */
+  S.castPoseFor = function(color){
+    const m = /^#?([0-9a-f]{6})$/i.exec(color || ''); if(!m) return 'cast';
+    const n = parseInt(m[1], 16), r = n >> 16, b = n & 255;
+    return (r >= 200 && b < 170) ? 'cast' : 'swing';
+  };
   /* 姿勢序列：[['wind',150],['swing',250],['follow',250]]，依序切換，結束回待機 */
   S.poseSeq = function(list){ const sc = S.scene; if(!sc) return; const tot = list.reduce((a, b) => a + b[1], 0); S.pose2 = { seq: list, t0: sc.time.now, until: sc.time.now + tot }; };
   S.curPose = function(t){ const p = S.pose2; if(!p || t >= p.until) return null; let e = t - p.t0; for(const [n, ms] of p.seq){ if(e < ms) return n; e -= ms; } return null; };

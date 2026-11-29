@@ -19,7 +19,7 @@
     skillBusyUntil = performance.now() + def.total;
     S.runSkill(curSkill);
     S.pose(def);
-    S.setPose(def.pose === 'dash' ? 'swing' : 'cast', def.total - 150);
+    S.setPose(def.pose === 'dash' ? 'swing' : S.castPoseFor(curSkill.color), def.total - 150);
     setTimeout(() => { onHit && onHit(); }, def.T);                 // 傷害在命中點結算，跟畫面同一瞬間
   };
 

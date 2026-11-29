@@ -5372,7 +5372,7 @@ if(!/[?&]stage=old(&|$)/.test(location.search)){
   const v = (typeof GAME_VERSION !== 'undefined') ? GAME_VERSION : '0';
   const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'stage/stage.css?v=' + v; document.head.appendChild(css);
   const a = document.createElement('script'); a.src = 'stage/phaser.min.js?v=' + v;
-  const files = ['pose-meta.js', 'stage.js', 'fx-lib.js', 'skill-fx.js', 'hero-motion.js', 'mob-motion.js', 'hooks.js'];
+  const files = ['pose-meta.js', 'stage.js', 'fx-lib.js', 'skill-fx.js', 'hero-motion.js', 'spell-fx.js', 'mob-motion.js', 'hooks.js'];
   const next = () => { const f = files.shift(); if(!f) return; const b = document.createElement('script'); b.src = 'stage/' + f + '?v=' + v; b.onload = next; document.body.appendChild(b); };
   a.onload = next;
   document.body.appendChild(a);

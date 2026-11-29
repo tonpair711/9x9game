@@ -88,7 +88,7 @@
       scale: { start: (o.size || .6) * u * 1.7, end: 0 }, alpha: { start: 1, end: 0 },
       rotate: o.rot ? { min: 0, max: 360 } : 0, tint: o.tint, blendMode: o.add === false ? 'NORMAL' : 'ADD'
     }).setDepth(D);
-    em.explode(o.n || 16);
+    em.explode(Math.max(3, Math.round((o.n || 16) * (S.lite ? .5 : 1))));
     kill(sc, em, (o.life || 500) + 80);
     return em;
   };
@@ -96,7 +96,7 @@
   L.stream = function(sc, x, y, o, ms){
     const u = S.u * 1.5;
     const em = sc.add.particles(x, y, o.tex || 'dot', {
-      frequency: o.freq || 30, quantity: o.q || 1, lifespan: { min: (o.life || 500) * .7, max: o.life || 500 },
+      frequency: (o.freq || 30) * (S.lite ? 2 : 1), quantity: o.q || 1, lifespan: { min: (o.life || 500) * .7, max: o.life || 500 },
       speed: { min: (o.min || 10) * u, max: (o.max || 60) * u }, angle: o.angle || { min: 0, max: 360 },
       gravityY: (o.gravity || 0) * u, scale: { start: (o.size || .5) * u * 1.5, end: 0 }, alpha: { start: o.a0 || .9, end: 0 },
       tint: o.tint, blendMode: o.add === false ? 'NORMAL' : 'ADD',
@@ -157,6 +157,7 @@
   /* 主角殘影：把主角精靈複製成半透明剪影淡出 */
   L.ghost = function(sc, spr, color, ms){
     if(!spr || !spr.visible) return;
+    if(S.lite && (L._gk = !L._gk)) return;
     const g = sc.add.image(spr.x, spr.y, spr.texture.key).setOrigin(.5, 1).setScale(spr.scaleX, spr.scaleY).setAngle(spr.angle)
       .setTint(color).setAlpha(.55).setBlendMode(ADD).setDepth(spr.depth - 1);
     sc.tweens.add({ targets: g, alpha: 0, duration: ms || 260, onComplete: () => g.destroy() });

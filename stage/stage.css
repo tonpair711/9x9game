@@ -16,3 +16,6 @@ body.stage3 .field.sc3 .scene .pic{background-image:url(../assets2/bg_sc3.webp)}
 body.stage3 .field.sc4 .scene .pic{background-image:url(../assets2/bg_sc4.webp)}
 /* 連擊魔法：舊的 DOM 魔法陣與投射物隱藏，改由舞台畫（從主角法杖發射） */
 body.stage3 #circle,body.stage3 #spell{display:none !important}
+/* 手機效能：怪物 DOM 已隱藏，舞台自己做閃白；不要再為看不到的元素算 filter 動畫（連同 drop-shadow 很吃 GPU） */
+body.stage3.stM #mob.hit{animation:mobHit .46s cubic-bezier(.2,1.2,.4,1)!important}
+body.stage3.stM #shMob.hit{animation:none!important}

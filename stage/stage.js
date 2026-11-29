@@ -46,8 +46,12 @@
     /* 每一幀：看目前是誰，載對應新素材，把精靈貼到 DOM 元素的位置 */
     update(time){
       if(S.fx && !this.texDone){ S.fx.makeTextures(this); this.texDone = true; }
-      const wr = world.getBoundingClientRect();
-      const sc = (wr.width / world.offsetWidth) || 1;
+      // 手機效能：每一幀都量版面會強迫瀏覽器重算排版，世代尺寸與透明度改成隔幾幀才量一次
+      this.fr = (this.fr || 0) + 1;
+      if(!this.wr || this.fr % 15 === 0){ this.wr = world.getBoundingClientRect(); this.ww = world.offsetWidth; }
+      const wr = this.wr;
+      const sc = (wr.width / this.ww) || 1;
+      this.watchFps(time);
       // 主角
       const hk = (typeof HERO !== 'undefined' && HERO.key) ? 'hero_' + HERO.key : null;
       const hEl = $('hero2');
@@ -70,11 +74,22 @@
       this.mob.setVisible(!!mOk);
       document.body.classList.toggle('stM', !!mOk);
     }
+    /* 自動降級：連續約 1 秒低於 40fps 就開省電模式（特效粒子減半、殘影減半），回到 55fps 以上才關 */
+    watchFps(time){
+      this.fa = (this.fa || 0) + 1;
+      if(!this.ft0){ this.ft0 = time; return; }
+      if(time - this.ft0 < 1000) return;
+      const fps = this.fa * 1000 / (time - this.ft0); this.fa = 0; this.ft0 = time;
+      if(fps < 40) S.lite = true; else if(fps > 55 && S.lite && (this.okSec = (this.okSec || 0) + 1) > 4){ S.lite = false; this.okSec = 0; }
+      if(fps < 55) this.okSec = 0;
+    }
     place(spr, key, el, wr, sc, time, phase, fill, off, pos, hr){
       hr = hr || 1;
       if(spr.texture.key !== key) spr.setTexture(key);
       const r = el.getBoundingClientRect();
-      const bw = el.offsetWidth, bh = el.offsetHeight;
+      const c = el.__c || (el.__c = {});
+      if(this.fr % 15 === 0 || !c.bw){ c.bw = el.offsetWidth; c.bh = el.offsetHeight; }
+      const bw = c.bw, bh = c.bh;
       if(!bw || !bh){ return; }
       const tx = spr.texture.getSourceImage();
       // 畫布座標＝螢幕像素（Phaser 的 RESIZE 以螢幕尺寸量），舊元素的排版尺寸要乘 sc 換成螢幕像素
@@ -91,8 +106,8 @@
       spr.setScale(baseW / tx.width * kx * off.sx, baseH / tx.height * ky * breath * off.sy);
       spr.setAngle(off.rot + sway);
       pos.x = px; pos.y = py - baseH * ky * off.sy * .5; pos.h = baseH;
-      const o = parseFloat(getComputedStyle(el).opacity);
-      spr.setAlpha(isNaN(o) ? 1 : o);
+      if(this.fr % 4 === 0 || c.o == null){ const o = parseFloat(getComputedStyle(el).opacity); c.o = isNaN(o) ? 1 : o; }
+      spr.setAlpha(c.o);
     }
   }
 
@@ -101,7 +116,8 @@
     parent: world,
     transparent: true,
     scale: { mode: Phaser.Scale.RESIZE, width: '100%', height: '100%' },
-    render: { antialias: true, roundPixels: false },
+    render: { antialias: true, roundPixels: false, powerPreference: 'high-performance' },
+    fps: { target: 60 },
     audio: { noAudio: true },
     banner: false,
     scene: [Battle]

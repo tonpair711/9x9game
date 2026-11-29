@@ -26,6 +26,7 @@
   /* 技能的舊式特效（序列幀）改由上面的時間軸負責，這裡擋掉；法術連段等其他呼叫維持原樣 */
   const _fx = playFx;
   playFx = function(key, pt, opt){
+    if(live() && key === 'fire' && opt && opt.n === 16) return null;
     if(live() && opt && (SKILLS.some(s => s.fx === opt) || Object.values(SPELL_FX).includes(opt))) return null;
     return _fx.apply(this, arguments);
   };
@@ -51,6 +52,19 @@
       setTimeout(() => { try{ $('hero2').getAnimations().forEach(a => a.cancel()); }catch(e){} }, 0);
     }
     return _fin.apply(this, arguments);
+  };
+
+  /* 手機效能：殘影、灰塵、暴擊火焰這些舊的 DOM 特效，舞台已經自己畫了，這裡直接不做（DOM 版會一直建立與刪除節點） */
+  const _af = afterImage; afterImage = function(){ if(!live()) return _af.apply(this, arguments); };
+  const _du = dust; dust = function(){ if(!live()) return _du.apply(this, arguments); };
+
+  /* 震動：整個戰場 DOM 一起抖在手機上最吃力（量測 CPU 降速 8 倍時單這項就掉 15fps），
+     改成只抖 Phaser 畫面（角色與特效），背景不動；省電模式也照樣有，但很便宜 */
+  const _shake = shake;
+  shake = function(power){
+    if(!live()) return _shake.apply(this, arguments);
+    const p = (power >= 3 || power === undefined) ? 3 : power >= 2 ? 2 : 1;
+    S.scene.cameras.main.shake(140 + p * 60, .004 + p * .003);
   };
 
   const _hit = hitEffect;

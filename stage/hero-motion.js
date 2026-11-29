@@ -136,7 +136,8 @@
       if(sp.mode === 'drop'){
         const x = mx, y0 = Math.max(10, my - 230 * u);
         L.glow(sc, x, y0, col, 90 * u, 200, .8);
-        L.shot(sc, x, y0, mx, my, { color:col, tex:'glow', size:1.5, ms:220, ease:'Cubic.easeIn', trail:.9 }, arrive);
+        L.bolt(sc, x, 0, mx, my, col, 16 * u, 300, 6);
+        L.shot(sc, x, y0, mx, my, { color:col, tex:'glow', size:1.8, ms:220, ease:'Cubic.easeIn', trail:1.1 }, arrive);
       }else{
         L.glow(sc, hx + 36 * u, hy - 24 * u, col, 80 * u, 180, .9);
         L.shot(sc, hx + 36 * u, hy - 24 * u, mx, my, { color:col, tex:'glow', size:1.4, ms:420, ease:'Quad.easeIn', trail:.9 }, arrive);

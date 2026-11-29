@@ -12,7 +12,7 @@
    每次要發布（`publish.ps1 -Go`）前先確認這個數字有沒有跟著這次的改動更新，
    跟共用檔的 `?v=` 快取版號是兩件事——`?v=` 只是防瀏覽器快取，這個號碼是給
    Steve／玩家回報問題時對版本用的，八頁角落都看得到（見 common.js 的 pagectrl）。 */
-const GAME_VERSION = '1.4.0';
+const GAME_VERSION = '1.4.1';
 
 const $ = id => document.getElementById(id);
 
@@ -1416,7 +1416,7 @@ const Cloud = {
     });
     let j = null;
     try{ j = await r.json(); }catch(e){}
-    if(r.status === 401) this._set('');                 // token 過期就當作登出
+    if(r.status === 401 && !(j && j.error && j.error.message === '密碼不對')) this._set('');   // token 過期就當作登出；刪除帳號時輸錯密碼不算過期
     if(!j) throw new Error('連不到伺服器');
     if(j.error) throw new Error(j.error.message || '出錯了');   // lunquiz 的錯誤格式是 {error:{message}}
     return j;

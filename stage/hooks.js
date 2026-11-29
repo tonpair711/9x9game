@@ -49,7 +49,7 @@
   finisherSwing = function(onHit){
     if(live()){
       S.finisherFx(); S.dashAttack(900, .42, 110);
-      setTimeout(() => { try{ $('hero2').getAnimations().forEach(a => a.cancel()); }catch(e){} }, 0);
+      setTimeout(() => { try{ $('hero2').getAnimations().forEach(a => { if(!(window.CSSAnimation && a instanceof CSSAnimation)) a.cancel(); }); }catch(e){} }, 0);
     }
     return _fin.apply(this, arguments);
   };
@@ -95,6 +95,13 @@
 
   const _death = deathBurst;
   deathBurst = function(){ if(live()) S.deathFx(); return _death.apply(this, arguments); };
+
+  /* 換怪時把上一隻死亡癱倒的擠壓／旋轉歸零（否則下一隻會歪著出場） */
+  const _setMob = setMob;
+  setMob = function(){
+    if(S.scene){ S.scene.tweens.killTweensOf(S.mOff); Object.assign(S.mOff, { x:0, y:0, sx:1, sy:1, rot:0 }); }
+    return _setMob.apply(this, arguments);
+  };
 
   const _kill = killMob;
   killMob = function(){ if(live()) S.setPose('win', 1300); return _kill.apply(this, arguments); };

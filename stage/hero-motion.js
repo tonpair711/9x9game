@@ -16,11 +16,11 @@
 
   S.pose = function(def){
     const sc = S.scene; if(!sc) return;
-    const o = S.off, T = def.T, u = S.u;
+    const o = S.off, T = def.T, u = S.u, prev = o.x;
     sc.tweens.killTweensOf(o); reset(o);
     const back = { x:0, y:0, sx:1, sy:1, rot:0, duration:320, ease:'Back.easeOut' };
     if(def.pose === 'dash'){
-      const dx = (S.mp.x - S.hp.x) / u - 70;                         // 停在怪物面前一小段距離
+      const dx = (S.mp.x - (S.hp.x - prev * u)) / u - 70;                         // 停在怪物面前一小段距離
       let lastGhost = 0;
       sc.tweens.chain({ targets:o, tweens:[
         { x:-14, sx:1.06, sy:.92, duration:T * .42, ease:'Sine.easeIn' },
@@ -107,8 +107,8 @@
      舊的 DOM 位移只有 132px，戰場放寬後離怪物還有幾百 px（Steve：根本沒打到怪物），這裡用 Phaser 偏移取代。 */
   S.dashAttack = function(T, hitK, gap){
     const sc = S.scene; if(!sc || !sc.hero.visible || !sc.mob.visible) return;
-    const o = S.off; sc.tweens.killTweensOf(o); reset(o);
-    const dx = (S.mp.x - S.hp.x) / S.u - (gap || 95);
+    const o = S.off, prev = o.x; sc.tweens.killTweensOf(o); reset(o);
+    const dx = (S.mp.x - (S.hp.x - prev * S.u)) / S.u - (gap || 95);      // S.hp 含上一次的位移，要扣掉才是原位
     sc.tweens.chain({ targets:o, tweens:[
       { x:-18, sx:1.04, sy:.94, duration:T * (hitK - .19), ease:'Sine.easeIn' },
       { x:dx, sx:1.08, sy:.97, rot:3, duration:T * .19, ease:'Cubic.easeIn' },

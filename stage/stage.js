@@ -50,7 +50,7 @@
       this.fr = (this.fr || 0) + 1;
       if(!this.wr || this.fr % 15 === 0){ this.wr = world.getBoundingClientRect(); this.ww = world.offsetWidth; }
       const wr = this.wr;
-      const sc = (wr.width / this.ww) || 1;
+      const sc = (this.ww && wr.width / this.ww) || 1;
       this.watchFps(time);
       // 主角
       const hk = (typeof HERO !== 'undefined' && HERO.key) ? 'hero_' + HERO.key : null;
@@ -79,6 +79,7 @@
       this.fa = (this.fa || 0) + 1;
       if(!this.ft0){ this.ft0 = time; return; }
       if(time - this.ft0 < 1000) return;
+      if(time - this.ft0 > 2500){ this.fa = 0; this.ft0 = time; return; }      // 分頁在背景再切回來的空窗不算低幀率
       const fps = this.fa * 1000 / (time - this.ft0); this.fa = 0; this.ft0 = time;
       if(fps < 40) S.lite = true; else if(fps > 55 && S.lite && (this.okSec = (this.okSec || 0) + 1) > 4){ S.lite = false; this.okSec = 0; }
       if(fps < 55) this.okSec = 0;
@@ -99,8 +100,8 @@
       const kx = clamp(r.width / (bw * sc)), ky = clamp(r.height / (bh * sc));
       const breath = 1 + Math.sin(time / 1000 * 2.4 + phase) * (phase ? .03 : .016);
       const sway = phase ? Math.sin(time / 1000 * 1.7 + phase) * 1.6 : 0;             // 怪物左右輕晃
-      const bob = (phase ? Math.sin(time / 1000 * 2.1 + phase) * 3 : Math.sin(time / 1000 * 2.4) * 1.5) * S.u;   // 上下浮動
       S.u = this.scale.height / 300;
+      const bob = (phase ? Math.sin(time / 1000 * 2.1 + phase) * 3 : Math.sin(time / 1000 * 2.4) * 1.5) * S.u;   // 上下浮動
       const px = (r.left - wr.left + r.width / 2) * k + off.x * S.u; let py = (r.bottom - wr.top) * k + off.y * S.u - Math.abs(bob) * .5;
       /* 手機窄畫面：怪物（尤其橫向的幽靈、蛇）會佔掉半個戰場，擠到主角身上。
          怪物寬度限制在畫面 36%，並貼右緣（留 6px）；主角不受影響 */
@@ -110,8 +111,8 @@
         const dw = baseW * kx * off.sx * big, lim = cw * (boss ? (cw < 500 ? .40 : .46) : .36);
         fit = big; if(dw > lim) fit = big * lim / dw;
         const half = dw * fit / 2;
-        pxx = Math.max(px, Math.min(cw - half - 6, cw * .72));
-        if(px > cw - half - 6) pxx = Math.min(px, cw - half - 6);
+        const lo = off.x * S.u, base = Math.max(px - lo, cw * .72);   // 待機站位不准太靠左；衝刺位移 off.x 另外疊上去才不會被吃掉
+        pxx = Math.min(base + lo, cw - half - 6);
       }
       if(phase) py = Math.min(py, this.scale.height - 2);      // 最高的怪腳不要被戰場下緣切掉
       spr.setPosition(pxx, py);

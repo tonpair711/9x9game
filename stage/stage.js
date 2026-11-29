@@ -19,6 +19,11 @@
     hp:{x:0, y:0, h:0}, mp:{x:0, y:0, h:0},     // 兩人目前的身體中心與高度（畫布座標），特效定位用
     u:1 };
   window.Stage3 = S;
+  /* 切換主角姿勢，ms 毫秒後自動回待機（時間用 Phaser 的時鐘） */
+  S.setPose = function(name, ms){ const sc = S.scene; if(sc) S.pose2 = { seq: [[name, ms]], t0: sc.time.now, until: sc.time.now + ms }; };
+  /* 姿勢序列：[['wind',150],['swing',250],['follow',250]]，依序切換，結束回待機 */
+  S.poseSeq = function(list){ const sc = S.scene; if(!sc) return; const tot = list.reduce((a, b) => a + b[1], 0); S.pose2 = { seq: list, t0: sc.time.now, until: sc.time.now + tot }; };
+  S.curPose = function(t){ const p = S.pose2; if(!p || t >= p.until) return null; let e = t - p.t0; for(const [n, ms] of p.seq){ if(e < ms) return n; e -= ms; } return null; };
 
   class Battle extends Phaser.Scene {
     constructor(){ super('battle'); }
@@ -30,6 +35,7 @@
       this.fx = this.add.container(0, 0);       // 技能與命中特效之後都畫在這一層
       this.load.on('filecomplete', (key) => { S.tex[key] = true; });
       this.load.on('loaderror', (file) => { S.bad[file.key] = true; });
+      S.poseMeta = window.__POSES || {};
       S.ready = true;
     }
     want(key, url){
@@ -46,7 +52,14 @@
       const hk = (typeof HERO !== 'undefined' && HERO.key) ? 'hero_' + HERO.key : null;
       const hEl = $('hero2');
       const hOk = hk && this.want(hk, 'assets2/' + hk + '.webp') && hEl;
-      if(hOk) this.place(this.hero, hk, hEl, wr, sc, time, 0, 1, S.off, S.hp);
+      // 姿勢圖（揮擊、施法、受傷、勝利）：有圖就換，過了時間或缺圖就回到待機立繪
+      let hKey = hk, hr = 1;
+      const pn = hOk && S.poseMeta ? S.curPose(time) : null;
+      if(pn){
+        const pk = hk + '_' + pn, m = S.poseMeta[pk];
+        if(m && this.want(pk, 'assets2/' + pk + '.webp')){ hKey = pk; hr = m.hr; }
+      }
+      if(hOk) this.place(this.hero, hKey, hEl, wr, sc, time, 0, 1, S.off, S.hp, hr);
       this.hero.setVisible(!!hOk);
       document.body.classList.toggle('stH', !!hOk);
       // 怪物（新素材一律面向左，舊的 flip 旗標是為舊圖設計的，不套用）
@@ -57,7 +70,8 @@
       this.mob.setVisible(!!mOk);
       document.body.classList.toggle('stM', !!mOk);
     }
-    place(spr, key, el, wr, sc, time, phase, fill, off, pos){
+    place(spr, key, el, wr, sc, time, phase, fill, off, pos, hr){
+      hr = hr || 1;
       if(spr.texture.key !== key) spr.setTexture(key);
       const r = el.getBoundingClientRect();
       const bw = el.offsetWidth, bh = el.offsetHeight;
@@ -65,15 +79,17 @@
       const tx = spr.texture.getSourceImage();
       // 畫布座標＝螢幕像素（Phaser 的 RESIZE 以螢幕尺寸量），舊元素的排版尺寸要乘 sc 換成螢幕像素
       const k = this.scale.width / wr.width;
-      const baseH = bh * sc * k * fill, baseW = baseH * tx.width / tx.height;
+      const baseH = bh * sc * k * fill * hr, baseW = baseH * tx.width / tx.height;
       const clamp = v => Math.max(.8, Math.min(1.3, v));
       const kx = clamp(r.width / (bw * sc)), ky = clamp(r.height / (bh * sc));
-      const breath = 1 + Math.sin(time / 1000 * 2.4 + phase) * .012;
+      const breath = 1 + Math.sin(time / 1000 * 2.4 + phase) * (phase ? .03 : .016);
+      const sway = phase ? Math.sin(time / 1000 * 1.7 + phase) * 1.6 : 0;             // 怪物左右輕晃
+      const bob = (phase ? Math.sin(time / 1000 * 2.1 + phase) * 3 : Math.sin(time / 1000 * 2.4) * 1.5) * S.u;   // 上下浮動
       S.u = this.scale.height / 300;
-      const px = (r.left - wr.left + r.width / 2) * k + off.x * S.u, py = (r.bottom - wr.top) * k + off.y * S.u;
+      const px = (r.left - wr.left + r.width / 2) * k + off.x * S.u, py = (r.bottom - wr.top) * k + off.y * S.u - Math.abs(bob) * .5;
       spr.setPosition(px, py);
       spr.setScale(baseW / tx.width * kx * off.sx, baseH / tx.height * ky * breath * off.sy);
-      spr.setAngle(off.rot);
+      spr.setAngle(off.rot + sway);
       pos.x = px; pos.y = py - baseH * ky * off.sy * .5; pos.h = baseH;
       const o = parseFloat(getComputedStyle(el).opacity);
       spr.setAlpha(isNaN(o) ? 1 : o);

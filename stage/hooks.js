@@ -19,6 +19,7 @@
     skillBusyUntil = performance.now() + def.total;
     S.runSkill(curSkill);
     S.pose(def);
+    S.setPose(def.pose === 'dash' ? 'swing' : 'cast', def.total - 150);
     setTimeout(() => { onHit && onHit(); }, def.T);                 // 傷害在命中點結算，跟畫面同一瞬間
   };
 
@@ -31,8 +32,14 @@
 
   const _swing = heroSwing;
   heroSwing = function(onHit, tier){
-    if(live()) S.swingFx(tier);
+    if(live()){ S.swingFx(tier); S.poseSeq(S.poseMeta && S.poseMeta['hero_' + HERO.key + '_wind'] ? [['wind', 150], ['swing', 260], ['follow', 300]] : [['swing', 650]]); }
     return _swing.apply(this, arguments);
+  };
+
+  const _fin = finisherSwing;
+  finisherSwing = function(onHit){
+    if(live()) S.finisherFx();
+    return _fin.apply(this, arguments);
   };
 
   const _hit = hitEffect;
@@ -43,7 +50,7 @@
 
   const _hurt = heroHurtAnim;
   heroHurtAnim = function(){
-    if(live()) S.heroHurt();
+    if(live()){ S.heroHurt(); S.setPose('hurt', 700); }
     return _hurt.apply(this, arguments);
   };
 
@@ -63,6 +70,9 @@
 
   const _death = deathBurst;
   deathBurst = function(){ if(live()) S.deathFx(); return _death.apply(this, arguments); };
+
+  const _kill = killMob;
+  killMob = function(){ if(live()) S.setPose('win', 1300); return _kill.apply(this, arguments); };
 
   /* 回血數字出現在主角身上（原本一律在怪物那側） */
   const _dmg = dmgText;

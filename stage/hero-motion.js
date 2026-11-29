@@ -62,8 +62,8 @@
     sc.tweens.killTweensOf(o); reset(o);
     flashOver(sc, m, crit ? 0xfff3b0 : 0xffffff, crit ? .8 : .65, crit ? 170 : 130);
     sc.tweens.chain({ targets:o, tweens:[
-      { sx:crit ? 1.2 : 1.12, sy:crit ? .8 : .88, duration:70, ease:'Quad.easeOut' },
-      { sx:1, sy:1, duration:260, ease:'Back.easeOut' }
+      { sx:crit ? 1.2 : 1.12, sy:crit ? .8 : .88, rot:crit ? 9 : 5, x:crit ? 10 : 5, duration:70, ease:'Quad.easeOut' },
+      { sx:1, sy:1, rot:0, x:0, duration:340, ease:'Back.easeOut' }
     ] });
   };
 
@@ -78,6 +78,28 @@
       { x:0, rot:0, sx:1, sy:1, duration:360, ease:'Back.easeOut' }
     ] });
     L.burst(sc, S.hp.x, S.hp.y, { tex:'dot', tint:[0xff6a6a, 0xffffff], n:8, min:30, max:110, life:380, size:.45 });
+  };
+
+
+  /* 連擊終結技：DOM 時間軸 900ms（蓄 18%→衝到怪物面前 42% 命中→收回）。
+     原本只有舊的 DOM 刀光（已隱藏），畫面上變成突然在主角身上閃一下；
+     這裡改成：蓄力姿勢→沿途殘影→命中點在怪物身上出大刀光與衝擊，整段貼著衝刺位置走。 */
+  S.finisherFx = function(){
+    const sc = S.scene; if(!sc || !sc.hero.visible || !sc.mob.visible) return;
+    S.poseSeq && S.poseSeq([['wind', 170], ['swing', 330], ['follow', 400]]);
+    const col = 0x9fd2ff;
+    for(let t = 170; t <= 380; t += 35) L.after(sc, t, () => L.ghost(sc, sc.hero, col, 320));
+    L.after(sc, 378, () => {
+      const u = S.u, x = S.mp.x - 10 * u, y = S.mp.y;
+      for(let i = 0; i < 3; i++){
+        const g = sc.add.image(x, y, 'crescent').setTint(i === 1 ? 0xffffff : col).setBlendMode(ADD).setDepth(21 + i)
+          .setScale(.3 * u).setRotation(-.9 + i * .9);
+        sc.tweens.add({ targets:g, scale:(1.5 + i * .25) * u, alpha:0, duration:340 + i * 60, delay:i * 45, ease:'Cubic.easeOut', onComplete:() => g.destroy() });
+      }
+      L.ring(sc, x, y, 0xffffff, 8 * u, 80 * u, 380, .9);
+      L.ring(sc, x, y, col, 6 * u, 110 * u, 480, .7);
+      L.burst(sc, x, y, { tex:'spark', tint:[0xffffff, col, 0xffe066], n:22, min:90, max:300, life:520, size:.55, rot:true, angle:{ min:-70, max:70 } });
+    });
   };
 
   /* 命中碎片與衝擊環（取代 DOM 的 shards／impactAt） */

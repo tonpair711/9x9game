@@ -7,7 +7,13 @@
 
   S.mobAttackFx = function(){
     const sc = S.scene; if(!sc || !sc.mob.visible) return;
-    const u = S.u;
+    const u = S.u, o = S.mOff;
+    sc.tweens.killTweensOf(o); Object.assign(o, { x:0, y:0, sx:1, sy:1, rot:0 });
+    sc.tweens.chain({ targets:o, tweens:[                                    // 蓄力下蹲 → 彈出拉長 → 收回
+      { sx:1.12, sy:.82, y:3, rot:4, duration:240, ease:'Sine.easeIn' },
+      { sx:.9, sy:1.18, y:-4, rot:-6, duration:120, ease:'Cubic.easeOut' },
+      { sx:1, sy:1, y:0, rot:0, duration:360, ease:'Back.easeOut', delay:60 }
+    ] });
     L.burst(sc, S.mp.x, S.mp.y + 40 * u, { tex:'smoke', tint:[0xb8a98c, 0xd9cdb4], n:5, min:20, max:70, life:420, size:.5 });
     L.after(sc, 90,  () => L.ghost(sc, sc.mob, 0xff7a7a, 260));
     L.after(sc, 170, () => L.ghost(sc, sc.mob, 0xff7a7a, 260));
@@ -25,7 +31,9 @@
   /* 擊殺：白光閃一下、彩色碎光往四周散、環形衝擊波 */
   S.deathFx = function(){
     const sc = S.scene; if(!sc || !sc.mob.visible) return;
-    const u = S.u, x = S.mp.x, y = S.mp.y;
+    const u = S.u, x = S.mp.x, y = S.mp.y, o = S.mOff;
+    sc.tweens.killTweensOf(o); Object.assign(o, { x:0, y:0, sx:1, sy:1, rot:0 });
+    sc.tweens.add({ targets:o, sx:1.25, sy:.5, rot:14, y:8, duration:420, ease:'Cubic.easeIn' });      // 癱倒壓扁
     L.flash && L.flash(sc, 0xffffff, .25, 120);
     L.ring(sc, x, y, 0xffffff, 8 * u, 120 * u, 460, .9);
     L.after(sc, 110, () => L.ring(sc, x, y, 0xffe08a, 8 * u, 170 * u, 520, .7));

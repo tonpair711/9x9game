@@ -171,97 +171,172 @@ html{background:#110b1c}
 }
 
 /* ===================== 淺色系（2026-11-27 Steve：深色很多按鈕介面看不清楚） =====================
-   色票：米白底 #f7f2e8、白卡片、深紫文字 #2b2140、次要字 #5f5278、線 #d8cdea、主色紫 #5b3a9b、強調金 #f6c453（只當填色，字用深色）*/
-:root{--bg:#f7f2e8;--panel:#ffffff;--line:#d8cdea;--text:#2b2140;--dim:#5f5278;--gold2:#5b3a9b;--sk-bg:#f7f2e8;--sk-surface:#ffffff;--sk-surface-2:#f3ecff;--sk-line:#d8cdea;color-scheme:light}
-html{background:#f7f2e8;scrollbar-color:#b9a6dc #f1eadc}
-body{background:linear-gradient(180deg,#fbf7ef 0,#f4ecdf 100%) fixed!important;color:var(--text)}
-::selection{background:#f6c453;color:#2b2140}
-:focus-visible{outline-color:#5b3a9b}
+   色票：米白底 #fdfdfc、白卡片、深紫文字 #1a1a1a、次要字 #5c5c5c、線 #e3e5e8、主色紫 #1e3a5f、強調金 #1e3a5f（只當填色，字用深色）*/
+:root{--bg:#fdfdfc;--panel:#ffffff;--line:#e3e5e8;--text:#1a1a1a;--dim:#5c5c5c;--gold2:#1e3a5f;--sk-bg:#fdfdfc;--sk-surface:#ffffff;--sk-surface-2:#f1f3f6;--sk-line:#e3e5e8;color-scheme:light}
+html{background:#fdfdfc;scrollbar-color:#b8bec6 #f1f1ef}
+body{background:linear-gradient(180deg,#fdfdfc 0,#f7f7f5 100%) fixed!important;color:var(--text)}
+::selection{background:#1e3a5f;color:#1a1a1a}
+:focus-visible{outline-color:#1e3a5f}
 
 /* 卡片與面板 */
-.panel,.setgroup,.userbar.guest,.welcome,#s3 .welcome,.game,.slot,.modalbox,.over .card,.gearbox,.gearwin .gearbox{background:#fff!important;border:1px solid var(--line)!important;box-shadow:0 2px 0 #e6dcf3,0 10px 22px #4a3a7013!important;color:var(--text)}
+.panel,.setgroup,.userbar.guest,.welcome,#s3 .welcome,.game,.slot,.modalbox,.over .card,.gearbox,.gearwin .gearbox{background:#fff!important;border:1px solid var(--line)!important;box-shadow:0 2px 0 #ececec,0 10px 22px rgba(0,0,0,.06)!important;color:var(--text)}
 .userbar.guest{background:#fff!important}
-.welcome .big,.logo h1,h1,h2,.sec h2,.acctHead b,.over h2,.modalbox h2,.modalbox h3,.gearbox h2{color:#3a2470!important;text-shadow:none!important}
+.welcome .big,.logo h1,h1,h2,.sec h2,.acctHead b,.over h2,.modalbox h2,.modalbox h3,.gearbox h2{color:#1e3a5f!important;text-shadow:none!important}
 .welcome .big{text-shadow:none!important}
 .welcome .sub,.acctHead small,.acctnote,.hint,.slotcap,small,.note,.sub,.logo p,.welcome small,.wnext{color:var(--dim)!important}
-.hint b,.charhint b{color:#3a2470}
-.sec i{background:linear-gradient(90deg,#cbbbe8,transparent)!important}
-.charhint{background:#fff4d6!important;border-color:#ecd28a!important;color:#5a3d00!important}
+.hint b,.charhint b{color:#1e3a5f}
+.sec i{background:linear-gradient(90deg,#d9dcdf,transparent)!important}
+.charhint{background:#f1f3f6!important;border-color:#cfd4da!important;color:#1a1a1a!important}
 
 /* 步驟列 */
-.stepbar b{background:#fff!important;border:1px solid #cbbbe8!important;color:#7a6a99!important;box-shadow:none!important}
-.stepbar b.on{background:#f6c453!important;border-color:#c9941d!important;color:#2b2140!important;box-shadow:0 3px 0 #c9941d!important}
-.stepbar b.done{background:#e9defa!important;color:#5b3a9b!important;border-color:#b9a0e3!important}
-.stepbar i{background:#d8cdea!important}.stepbar i.done{background:#8a63c9!important}
-.stepnow span{color:#3a2470!important}
+.stepbar b{background:#fff!important;border:1px solid #d9dcdf!important;color:#70706c!important;box-shadow:none!important}
+.stepbar b.on{background:#1e3a5f!important;border-color:#15293f!important;color:#1a1a1a!important;box-shadow:0 3px 0 #15293f!important}
+.stepbar b.done{background:#e3e8ef!important;color:#1e3a5f!important;border-color:#9fb0c6!important}
+.stepbar i{background:#e3e5e8!important}.stepbar i.done{background:#1e3a5f!important}
+.stepnow span{color:#1e3a5f!important}
 
 /* 按鈕：主要＝金底深字，次要＝白底紫字紫框 */
-.btn,.navbar button,.acctrow3 .btn,.modebar button,.statlink,.clearbtn,.pcbtn,.topbar .chip,.audiobtn,.zoomlock,.xbtn,.skill,#skillsToggle,.ult button,.sound button{background:#fff!important;color:#3a2470!important;border:1.5px solid #bda8e2!important;box-shadow:0 3px 0 #d8cdea!important;text-shadow:none!important}
-.navbar{background:#fff!important;border-top:1px solid var(--line)!important;box-shadow:0 -6px 16px #4a3a7014!important}
-.navbar .next,.btn.primary,#start,#hpOk,#again,.ult button.ready,.over .btn:not(.ghost){background:linear-gradient(180deg,#ffe38a,#f6c453)!important;color:#2b2140!important;border:1.5px solid #c9941d!important;box-shadow:0 4px 0 #c9941d!important}
-.navbar .next small{color:#5a3d00!important}
-.acctrow3 .btn.ghost,.over .btn.ghost{background:#fff!important;color:#3a2470!important;border:1.5px solid #bda8e2!important}
+.btn,.navbar button,.acctrow3 .btn,.modebar button,.statlink,.clearbtn,.pcbtn,.topbar .chip,.audiobtn,.zoomlock,.xbtn,.skill,#skillsToggle,.ult button,.sound button{background:#fff!important;color:#1e3a5f!important;border:1.5px solid #cfd4da!important;box-shadow:0 3px 0 #e3e5e8!important;text-shadow:none!important}
+.navbar{background:#fff!important;border-top:1px solid var(--line)!important;box-shadow:0 -6px 16px rgba(0,0,0,.06)!important}
+.navbar .next,.btn.primary,#start,#hpOk,#again,.ult button.ready,.over .btn:not(.ghost){background:linear-gradient(180deg,#1e3a5f,#1e3a5f)!important;color:#1a1a1a!important;border:1.5px solid #15293f!important;box-shadow:0 4px 0 #15293f!important}
+.navbar .next small{color:#1a1a1a!important}
+.acctrow3 .btn.ghost,.over .btn.ghost{background:#fff!important;color:#1e3a5f!important;border:1.5px solid #cfd4da!important}
 .acctrow3 .btn small,.modebar button small{color:var(--dim)!important}
-.modebar button.on{background:#efe5ff!important;border-color:#5b3a9b!important;box-shadow:0 3px 0 #b9a0e3!important}
-.modebar button.on b,.modebar button b{color:#3a2470!important}
-.acctrow3 .btn .recTag{background:#5b3a9b!important;color:#fff!important;border:0!important}
-select,input{background:#fff!important;color:#2b2140!important;border:1.5px solid #bda8e2!important}
-.setgroup button.on,.setgroup .opt.on{background:linear-gradient(180deg,#ffe38a,#f6c453)!important;color:#2b2140!important;border-color:#c9941d!important}
+.modebar button.on{background:#e8eef6!important;border-color:#1e3a5f!important;box-shadow:0 3px 0 #9fb0c6!important}
+.modebar button.on b,.modebar button b{color:#1e3a5f!important}
+.acctrow3 .btn .recTag{background:#1e3a5f!important;color:#fff!important;border:0!important}
+select,input{background:#fff!important;color:#1a1a1a!important;border:1.5px solid #cfd4da!important}
+.setgroup button.on,.setgroup .opt.on{background:linear-gradient(180deg,#1e3a5f,#1e3a5f)!important;color:#1a1a1a!important;border-color:#15293f!important}
 
 /* 戰鬥頁：題目與答案 */
-.qbox{background:#fff!important;border:1.5px solid #cbbbe8!important;box-shadow:0 3px 0 #e6dcf3!important}
-.qbox .q{color:#2b2140!important;text-shadow:none!important}
-.qbox .q b,.qbox .q span{color:#b4700a}
-.ans button{background:#fff!important;color:#2b2140!important;border:2px solid #bda8e2!important;box-shadow:0 5px 0 #d8cdea!important;text-shadow:none!important}
+.qbox{background:#fff!important;border:1.5px solid #d9dcdf!important;box-shadow:0 3px 0 #ececec!important}
+.qbox .q{color:#1a1a1a!important;text-shadow:none!important}
+.qbox .q b,.qbox .q span{color:#1e3a5f}
+.ans button{background:#fff!important;color:#1a1a1a!important;border:2px solid #cfd4da!important;box-shadow:0 5px 0 #e3e5e8!important;text-shadow:none!important}
 .ans button.right{background:#c9f2d6!important;color:#0b4a23!important;border-color:#2fa95b!important;box-shadow:0 5px 0 #2fa95b!important}
 .ans button.wrong{background:#ffd6d6!important;color:#7a1111!important;border-color:#d64545!important;box-shadow:0 5px 0 #d64545!important}
 .ult,.combatLog{background:#fff!important;border:1px solid var(--line)!important;color:var(--text)!important}
-.combatLog .ln{color:#4b3f66!important}.combatLog .ln:last-child{color:#2b2140!important}
-.combatLog .ln.exp b{color:#2456c9}.combatLog .ln.gold b{color:#a86a00}.combatLog .ln.item b{color:#7a3fc4}.combatLog .ln.lv b{color:#c0560a}
-.ult b,.ult span{color:#3a2470!important}
-.ult .bar2{background:#e9defa!important}
-.skill b{color:#3a2470!important}.skill small{color:var(--dim)!important}
-.skill i{background:#5b3a9b!important;color:#fff!important;border:0!important}
-.skill em{background:#f3ecffee!important;color:#3a2470!important}
+.combatLog .ln{color:#3a3a3a!important}.combatLog .ln:last-child{color:#1a1a1a!important}
+.combatLog .ln.exp b{color:#2456c9}.combatLog .ln.gold b{color:#1e3a5f}.combatLog .ln.item b{color:#7a3fc4}.combatLog .ln.lv b{color:#c0560a}
+.ult b,.ult span{color:#1e3a5f!important}
+.ult .bar2{background:#e3e8ef!important}
+.skill b{color:#1e3a5f!important}.skill small{color:var(--dim)!important}
+.skill i{background:#1e3a5f!important;color:#fff!important;border:0!important}
+.skill em{background:#f1f3f6ee!important;color:#1e3a5f!important}
 .skill.locked{opacity:.85}.skill.locked b{opacity:.7}
 .topbar .chip b{color:var(--dim)!important}
-.expbar{background:#e9defa!important;border-color:#bda8e2!important}
+.expbar{background:#e3e8ef!important;border-color:#cfd4da!important}
 
 /* 彈窗背景與文字 */
-.modalwrap,.over,.gearwin{background:#2b214099!important}
+.modalwrap,.over,.gearwin{background:#1a1a1a99!important}
 .modalbox,.gearbox,.over .card{color:var(--text)!important}
 .modalbox li,.gearbox .slot .nm,.gearbox .slot .st2{color:var(--text)!important}
-.nums div,.power div{background:#f3ecff!important;border:1px solid #d8cdea!important;color:#2b2140!important}
+.nums div,.power div{background:#f1f3f6!important;border:1px solid #e3e5e8!important;color:#1a1a1a!important}
 .nums b,.power b{color:var(--dim)!important}
-#sWeak li,#sHistory li{background:#f3ecff!important;border-color:#d8cdea!important;color:#2b2140!important}
-.heroes .hero,.heroes>*{background:#fff!important;border-color:#cbbbe8!important;color:#2b2140!important}
-.over .line{color:var(--text)!important;border-color:#e3d9f2!important}.over .big{color:#3a2470!important;text-shadow:none!important}
+#sWeak li,#sHistory li{background:#f1f3f6!important;border-color:#e3e5e8!important;color:#1a1a1a!important}
+.heroes .hero,.heroes>*{background:#fff!important;border-color:#d9dcdf!important;color:#1a1a1a!important}
+.over .line{color:var(--text)!important;border-color:#e3d9f2!important}.over .big{color:#1e3a5f!important;text-shadow:none!important}
 
 /* 品牌角標與浮動鈕 */
-.brandBadge{background:#fff!important;border:1px solid var(--line)!important;box-shadow:0 2px 8px #4a3a7018!important}
-.pagectrl .pcbtn,.pcbtn{background:#fff!important;color:#3a2470!important}
-.pagectrl .pcbtn[data-act="back"]{background:#ffe38a!important;color:#2b2140!important;border-color:#c9941d!important}
-#audioPanel,.zoomtip{background:#fff!important;color:#2b2140!important;border:1px solid var(--line)!important}
-.game .txt b{color:#3a2470!important}.game .txt small{color:var(--dim)!important}
-.game .go{background:#f6c453!important;color:#2b2140!important}
+.brandBadge{background:#fff!important;border:1px solid var(--line)!important;box-shadow:0 2px 8px rgba(0,0,0,.06)!important}
+.pagectrl .pcbtn,.pcbtn{background:#fff!important;color:#1e3a5f!important}
+.pagectrl .pcbtn[data-act="back"]{background:#1e3a5f!important;color:#1a1a1a!important;border-color:#15293f!important}
+#audioPanel,.zoomtip{background:#fff!important;color:#1a1a1a!important;border:1px solid var(--line)!important}
+.game .txt b{color:#1e3a5f!important}.game .txt small{color:var(--dim)!important}
+.game .go{background:#1e3a5f!important;color:#1a1a1a!important}
 
 /* 補漏：設定頁各組選項（.topicbar 等）未選取＝白底深字，選取＝金底；全部用結構選擇器，不靠個別 class */
-.setgroup button:not(.on):not(.primary),.topicbar button:not(.on){background:#fff!important;color:#3a2470!important;border:1.5px solid #bda8e2!important;box-shadow:0 3px 0 #d8cdea!important;text-shadow:none!important}
-.setgroup button:not(.on) small,.topicbar button:not(.on) small{color:#5f5278!important}
-.setgroup button.on,.topicbar button.on{background:linear-gradient(180deg,#ffe38a,#f6c453)!important;color:#2b2140!important;border:1.5px solid #c9941d!important;box-shadow:0 3px 0 #c9941d!important}
-.setgroup button.on small,.topicbar button.on small{color:#5a3d00!important}
+.setgroup button:not(.on):not(.primary),.topicbar button:not(.on){background:#fff!important;color:#1e3a5f!important;border:1.5px solid #cfd4da!important;box-shadow:0 3px 0 #e3e5e8!important;text-shadow:none!important}
+.setgroup button:not(.on) small,.topicbar button:not(.on) small{color:#5c5c5c!important}
+.setgroup button.on,.topicbar button.on{background:linear-gradient(180deg,#1e3a5f,#1e3a5f)!important;color:#1a1a1a!important;border:1.5px solid #15293f!important;box-shadow:0 3px 0 #15293f!important}
+.setgroup button.on small,.topicbar button.on small{color:#1a1a1a!important}
 /* logo 圖檔本身是白字，白底看不見：角標改深紫底 */
 .brandBadge{background:#2d1f4d!important;border-color:#2d1f4d!important}
 
 /* 裝備視窗補漏：強化卷軸列、一鍵裝備／一鍵賣出（停用時也要看得清）、強化資訊 */
-.scrollbar{background:#f3ecff!important;border:1px solid #d8cdea!important;color:#2b2140!important}
-.scrollbar,.scrollbar span{color:#2b2140!important}
-.scrollbar b{color:#5b3a9b!important}
-.scrollbar button{background:#ffe38a!important;color:#2b2140!important;border:1.5px solid #c9941d!important}
-.scrollbar button.no{background:#ece6f5!important;color:#6b5d88!important;border-color:#cbbbe8!important}
-.gearwin button:disabled,.gearwin .row button:disabled,#autoEquip:disabled,#sellAll:disabled{background:#ece6f5!important;color:#6b5d88!important;border:1.5px solid #cbbbe8!important;opacity:1!important;box-shadow:none!important}
-.gearwin .row button:not(:disabled){background:#fff!important;color:#3a2470!important;border:1.5px solid #bda8e2!important}
-.slot .st2,.slot .nm,.slot .st{color:#4b3f66!important}.slot .nm{font-weight:800}
-.slot .enh,.slot .enhinfo{background:#f3ecff!important;color:#2b2140!important}
-#autoEq,#sellAllBtn,.gearwin .bulkrow button,.gearwin #autoEq+button{background:#fff!important;color:#3a2470!important;border:1.5px solid #bda8e2!important;opacity:1!important}
-#autoEq:disabled,.gearwin .bulkrow button:disabled,.gearwin #autoEq+button:disabled{background:#ece6f5!important;color:#5f5278!important;border-color:#cbbbe8!important;opacity:1!important}
+.scrollbar{background:#f1f3f6!important;border:1px solid #e3e5e8!important;color:#1a1a1a!important}
+.scrollbar,.scrollbar span{color:#1a1a1a!important}
+.scrollbar b{color:#1e3a5f!important}
+.scrollbar button{background:#1e3a5f!important;color:#1a1a1a!important;border:1.5px solid #15293f!important}
+.scrollbar button.no{background:#eceef0!important;color:#70706c!important;border-color:#d9dcdf!important}
+.gearwin button:disabled,.gearwin .row button:disabled,#autoEquip:disabled,#sellAll:disabled{background:#eceef0!important;color:#70706c!important;border:1.5px solid #d9dcdf!important;opacity:1!important;box-shadow:none!important}
+.gearwin .row button:not(:disabled){background:#fff!important;color:#1e3a5f!important;border:1.5px solid #cfd4da!important}
+.slot .st2,.slot .nm,.slot .st{color:#3a3a3a!important}.slot .nm{font-weight:800}
+.slot .enh,.slot .enhinfo{background:#f1f3f6!important;color:#1a1a1a!important}
+#autoEq,#sellAllBtn,.gearwin .bulkrow button,.gearwin #autoEq+button{background:#fff!important;color:#1e3a5f!important;border:1.5px solid #cfd4da!important;opacity:1!important}
+#autoEq:disabled,.gearwin .bulkrow button:disabled,.gearwin #autoEq+button:disabled{background:#eceef0!important;color:#5c5c5c!important;border-color:#d9dcdf!important;opacity:1!important}
+
+/* ===== 大廳補漏（2026-11-29 Steve：目前出戰卡與刪除角色鈕還是深色，字看不清） ===== */
+.player{background:#fff!important;border:1px solid var(--line)!important;box-shadow:0 2px 0 #ececec,0 10px 22px rgba(0,0,0,.06)!important;color:var(--text)!important}
+.player::before{display:none!important}
+.pinfo .nm,.slot .nm,.hcard .nm{color:#1e3a5f!important}
+.pinfo .cls,.pinfo small,.slot .meta{color:var(--dim)!important}
+.face img{background:#f1f3f6!important;border-color:#1e3a5f!important;box-shadow:0 0 0 4px #1e3a5f33,0 6px 14px rgba(0,0,0,.06)!important}
+.face .lvbadge{background:linear-gradient(180deg,#1e3a5f,#1e3a5f)!important;color:#1a1a1a!important;box-shadow:0 2px 6px rgba(0,0,0,.06)!important}
+.gold{background:#f1f3f6!important;border:1px solid #cfd4da!important}
+.gold b{color:#5c5c5c!important}.gold span{color:#1e3a5f!important}
+.gearrow span{background:#f1f3f6!important;border:1px solid #e3e5e8!important;color:#1e3a5f!important}
+.slotacts button,.slotacts button.danger{background:#fff!important;color:#1e3a5f!important;border:1.5px solid #cfd4da!important;box-shadow:0 3px 0 #e3e5e8!important}
+.slotacts button.danger{color:#b3261e!important;border-color:#e3a7a3!important;box-shadow:0 3px 0 #f0cfcc!important}
+.slot.on{background:#f1f3f6!important;border-color:#1e3a5f!important}
+.slot.empty{background:#fbf8f2!important;border:1.5px dashed #cfd4da!important}
+.slot.empty .plus{color:#1e3a5f!important}.slot.empty .nm{color:#5c5c5c!important}
+.slot img{filter:drop-shadow(0 4px 6px rgba(0,0,0,.06))!important}
+.hcard{background:#fff!important;border:1px solid #d9dcdf!important;color:#1a1a1a!important}
+.hcard.on{background:#f1f3f6!important;border-color:#1e3a5f!important}
+.hcard.lock{background:#efeaf5!important;color:#70706c!important}
+.welcome .wbar{background:#e3e8ef!important}
+.welcome .wchips span{background:#f1f3f6!important;border:1px solid #e3e5e8!important;color:#1e3a5f!important}
+.welcome .wstage b{color:#1e3a5f!important}
+#gamesMain .game,.game .ic,.game .rec{background:#fff!important;color:#1e3a5f!important}
+.game .ic{background:#f1f3f6!important}
+.stepbar b,.stepnow span,.statlink,.clearbtn,.modalbox .xbtn,.namerow input{background:#fff!important;color:#1e3a5f!important;border-color:#cfd4da!important}
+.panel{background:#fff!important;border:1px solid var(--line)!important;color:var(--text)!important}
+.panel li{background:#f1f3f6!important;color:#1a1a1a!important}
+.setgroup{background:#fff!important}
+.acctIcon{background:#f1f3f6!important}
+.acctrow3 .btn .recTag{background:#1e3a5f!important;color:#fff!important}
+
+/* 2026-11-29 Steve：戰鬥頁下方的技能格拿掉（版面太擠，也不像遊戲操作）。只留必殺技條 */
+#skillsToggle,#skills,.skills{display:none!important}
+
+
+/* ===== 2026-11-29 Steve：整體 UI 改成跟 www.hunglun.com 官網同一套 CIS =====
+   官網規格（assets/style.css）：底 #fdfdfc、字 #1a1a1a、次要字 #5c5c5c、主色深藍 #1e3a5f（深 #15293f）、
+   細線 rgba(0,0,0,.09)、圓角 4px、平面不放陰影、Noto Sans TC。主色只有一個，不再用金色與紫色。 */
+:root{--bg:#fdfdfc;--panel:#fff;--line:rgba(0,0,0,.12);--text:#1a1a1a;--dim:#5c5c5c;--gold:#1e3a5f;--gold2:#1e3a5f;--accent:#1e3a5f}
+body,button,input,select{font-family:"Noto Sans TC","PingFang TC",system-ui,sans-serif}
+/* 主要按鈕：深藍底白字（官網 .btn） */
+.navbar .next,.btn.primary,#start,#hpOk,#again,.ult button.ready,.over .btn:not(.ghost),.setgroup button.on,.topicbar button.on,.setgroup .opt.on,.game .go,.scrollbar button,.pagectrl .pcbtn[data-act="back"],.stepbar b.on{background:#1e3a5f!important;color:#fff!important;border:1px solid #15293f!important;box-shadow:none!important}
+.navbar .next small,.setgroup button.on small,.topicbar button.on small{color:#dbe4f0!important}
+.modebar button.on{background:#e8eef6!important;border:1.5px solid #1e3a5f!important;box-shadow:none!important}
+.face .lvbadge,.slot.on::after{background:#1e3a5f!important;color:#fff!important}
+.stepbar b.done{background:#e3e8ef!important;color:#1e3a5f!important;border-color:#9fb0c6!important}
+/* 平面：卡片、按鈕只留細線，圓角 4～6px */
+.panel,.setgroup,.userbar.guest,.welcome,.game,.slot,.modalbox,.over .card,.gearbox,.player,.qbox,.hcard,.ult,.combatLog,.gold,.charhint{border-radius:6px!important;box-shadow:none!important}
+.btn,.navbar button,.modebar button,.statlink,.clearbtn,.pcbtn,.topbar .chip,.skill,.ans button,.slotacts button,select,input,.setgroup button,.topicbar button{border-radius:4px!important;box-shadow:none!important}
+.ans button{border-width:1.5px!important}
+.ans button.right{box-shadow:none!important}.ans button.wrong{box-shadow:none!important}
+.navbar{box-shadow:none!important}
+.charhint{color:#1a1a1a!important}
+.brandBadge{border-radius:6px!important;background:#fff!important;border:1px solid var(--line)!important}
+.brandBadge img{filter:none}
+.qbox .q b,.qbox .q span{color:#1e3a5f}
+.expbar i,.wbar i,.welcome .wbar i{background:#1e3a5f!important;box-shadow:none!important}
+.slotacts button.danger{color:#b3261e!important;border-color:#e3a7a3!important}
+.stepnow span,.welcome .big,h1,h2,.sec h2{color:#1e3a5f!important}
+.sec i{background:linear-gradient(90deg,#d9dcdf,transparent)!important}
+/* 補：品牌角標底改深藍（logo 是白字）、選中項的小字與圖示、空角色格底色 */
+.brandBadge{background:#15293f!important;border:1px solid #15293f!important}
+.modebar button.on small,.modebar button.on svg,.modebar button.on .ic{color:#5c5c5c!important;stroke:#1e3a5f}
+.modebar button.on svg{color:#1e3a5f!important}
+.setgroup button.on small,.topicbar button.on small,.setgroup button.on small *,.topicbar button.on small *{color:#dbe4f0!important}
+.slot.empty{background:#fdfdfc!important}
+.slot.on{background:#f1f3f6!important;border-color:#1e3a5f!important}
+.acctrow3 .btn small{color:#5c5c5c!important}
+body .modebar button.on small{color:#5c5c5c!important;opacity:1!important}
+body .modebar button.on i,body .modebar button.on .ico{background:none!important;color:#1e3a5f!important}
+body :is(.setgroup,.topicbar) button.on small,body :is(.setgroup,.topicbar) button.on small *{color:#dbe4f0!important;opacity:1!important}
+body .setgroup .modebar button.on small,body .topicbar .modebar button.on small{color:#5c5c5c!important}
+#voicebar button.on *,#stagebar button.on *,#stagewrap button.on *{color:#dbe4f0!important}
+#voicebar button.on b,#stagebar button.on b,#stagewrap button.on b{color:#fff!important}

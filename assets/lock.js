@@ -7,7 +7,7 @@
 (function(){
   var KEY = 'mul99_lockzoom';
   var on = true;
-  try{ on = localStorage.getItem(KEY) !== '0'; }catch(e){}
+  try{ on = localStorage.getItem(KEY) === '1'; }catch(e){}   // 預設不鎖縮放（無障礙），使用者按鎖頭才鎖
 
   function setViewport(){
     var m = document.querySelector('meta[name="viewport"]');

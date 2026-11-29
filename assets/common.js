@@ -12,7 +12,7 @@
    每次要發布（`publish.ps1 -Go`）前先確認這個數字有沒有跟著這次的改動更新，
    跟共用檔的 `?v=` 快取版號是兩件事——`?v=` 只是防瀏覽器快取，這個號碼是給
    Steve／玩家回報問題時對版本用的，八頁角落都看得到（見 common.js 的 pagectrl）。 */
-const GAME_VERSION = '1.5.0';
+const GAME_VERSION = '1.5.1';
 
 const $ = id => document.getElementById(id);
 
@@ -180,6 +180,7 @@ const Save = {
   })(),
   put(){
     this.d.lastPlay = new Date().toISOString().slice(0,10);
+    this.d._ut = Date.now();   // 這份存檔最後更新時間，雲端同步用來判斷哪邊比較新
     try{ localStorage.setItem(sk(SAVE_KEY), JSON.stringify(this.d)); }catch(e){}
     if(typeof Cloud !== 'undefined') Cloud.sync();     // 有登入就順便同步到雲端（節流）
   },
@@ -1464,10 +1465,25 @@ const Cloud = {
     return {save: Save.d, stats: Stats.data, best: best};
   },
   /* 從雲端拉下來覆蓋本機這一格 */
-  async pull(slot){
+  /* 只看雲端這一格有什麼，不動本機 */
+  async peek(slot){
     const j = await this.req('/api/game/save?game=' + this.GAME + '&slot=' + slot);
-    if(!j.data) return false;
-    const d = j.data;
+    return j.data || null;
+  },
+  /* 已登入的人開頁時，雲端這一格如果比本機新（例如在別的裝置玩過），就換成雲端的；回傳有沒有換 */
+  async refreshIfNewer(){
+    if(!this.logged()) return false;
+    const slot = curSlot(), d = await this.peek(slot);
+    const cut = (d && d.save && d.save._ut) || 0, lut = (Save.peek(slot) || {})._ut || 0;
+    if(!d || !cut || cut <= lut) return false;
+    return this.apply(slot, d);
+  },
+  async pull(slot){
+    const d = await this.peek(slot);
+    if(!d) return false;
+    return this.apply(slot, d);
+  },
+  apply(slot, d){
     try{
       if(d.save)  localStorage.setItem(SAVE_KEY + '_s' + slot, JSON.stringify(d.save));
       if(d.stats) localStorage.setItem(STORE_KEY + '_s' + slot, JSON.stringify(d.stats));
@@ -1475,11 +1491,12 @@ const Cloud = {
     }catch(e){}
     return true;
   },
-  async push(slot){
+  /* force：使用者明確選了「用這台的」才蓋掉雲端；平常伺服器發現雲端比較新會拒收（回 stale），不讓舊裝置蓋掉新進度 */
+  async push(slot, force){
     if(!this.logged()) return false;
-    await this.req('/api/game/save', {method:'POST',
-      body:{game:this.GAME, slot: slot || curSlot(), data: this.pack()}});
-    return true;
+    const j = await this.req('/api/game/save', {method:'POST',
+      body:{game:this.GAME, slot: slot || curSlot(), data: this.pack(), force: !!force}});
+    return !j.stale;
   },
   /* 存檔會很頻繁（每打一隻怪都存），節流：最多每 4 秒傳一次，離開頁面前補傳 */
   _t:null, _dirty:false,

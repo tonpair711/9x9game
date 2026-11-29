@@ -333,7 +333,7 @@ body.atRoot .pagectrl .pcbtn[data-act="back"]{display:none}
   filter:drop-shadow(0 6px 10px #0009)}
 .hcard .ph{font-size:36px;line-height:78px}
 .hcard b{display:block;font-size:13px;color:var(--gold2);margin-top:4px;letter-spacing:1px}
-.hcard small{display:block;font-size:10px;color:var(--dim);line-height:1.5;min-height:15px}
+.hcard small{display:block;font-size:11px;color:var(--dim);line-height:1.5;min-height:15px}
 .hcard .buff{font-size:10px;color:var(--ok);margin-top:3px;line-height:1.5}
 .hcard .trait{font-size:10px;color:var(--gold2);margin-top:4px;line-height:1.45;
   padding-top:4px;border-top:1px dashed #ffffff1f}
@@ -576,8 +576,8 @@ body.atRoot .pagectrl .pcbtn[data-act="back"]{display:none}
 /* 左下那張大立繪在 1080～1400 會壓到內容，超寬螢幕才放出來 */
 @media (max-width:1399px){ .hero{display:none} }
 </style>
-<link rel="stylesheet" href="assets/skin2.css?v=20261130b">
-<script src="assets/chrome-icons.js?v=20261130b" defer></script>
+<link rel="stylesheet" href="assets/skin2.css?v=20261130c">
+<script src="assets/chrome-icons.js?v=20261130c" defer></script>
 <link rel="canonical" href="https://game.hunglun.com/">
 <!--seo-games--><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "@id": "https://game.hunglun.com/#app", "name": "邊玩邊變強", "url": "https://game.hunglun.com/", "description": "邊玩邊變強", "applicationCategory": "EducationalApplication", "operatingSystem": "All", "inLanguage": "zh-TW", "isAccessibleForFree": true, "audience": {"@type": "EducationalAudience", "educationalRole": "student"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TWD"}, "creator": {"@type": "Organization", "name": "鴻綸科技 Hunglun Technology", "url": "https://www.hunglun.com/", "@id": "https://www.hunglun.com/#organization"}, "publisher": {"@type": "Organization", "name": "鴻綸科技 Hunglun Technology", "url": "https://www.hunglun.com/", "@id": "https://www.hunglun.com/#organization"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "鴻綸科技", "item": "https://www.hunglun.com/"}, {"@type": "ListItem", "position": 2, "name": "學習專區", "item": "https://www.hunglun.com/tools/games"}, {"@type": "ListItem", "position": 3, "name": "邊玩邊變強", "item": "https://game.hunglun.com/"}]}]}</script>
 </head>
@@ -752,8 +752,8 @@ body.atRoot .pagectrl .pcbtn[data-act="back"]{display:none}
   </div>
 </div>
 
-<script src="assets/common.js?v=20261130b"></script>
-<script src="assets/topics-extra.js?v=20261130b"></script>
+<script src="assets/common.js?v=20261130c"></script>
+<script src="assets/topics-extra.js?v=20261130c"></script>
 <script>Topic.lang = true;   /* 這一頁做得起注音／字母題（2026-08-27） */</script>
 <script>
 /* 遊戲清單：要加新遊戲只改這一份，卡片與紀錄都會自己長出來 */
@@ -899,11 +899,11 @@ $('statwin').onclick = e => { if(e.target === $('statwin')) $('statwin').classLi
 
 /* ---------- 共用小工具：轉義、自製確認視窗、提示條（不用瀏覽器內建的 confirm） ---------- */
 function escHtml(t){ return String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function askConfirm(msg, okText){
+function askConfirm(msg, okText, noText){
   return new Promise(res => {
     const w = document.createElement('div'); w.className = 'modalwrap on'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true');
     w.innerHTML = '<div class="modalbox"><h2>請確認</h2><div class="sub" id="acMsg"></div><button class="btn dangerbtn" id="acOk"></button><button class="btn" id="acNo">取 消</button></div>';
-    w.querySelector('#acMsg').textContent = msg; w.querySelector('#acOk').textContent = okText || '確 認';
+    w.querySelector('#acMsg').textContent = msg; w.querySelector('#acOk').textContent = okText || '確 認'; w.querySelector('#acNo').textContent = noText || '取 消';
     const done = v => { w.remove(); res(v); };
     w.querySelector('#acOk').onclick = () => done(true); w.querySelector('#acNo').onclick = () => done(false);
     w.onclick = e => { if(e.target === w) done(false); };
@@ -963,9 +963,16 @@ function paintUser(){
       paintUser();
       /* 登入後先把雲端這一格拉下來；雲端沒有就把本機的推上去，不會互相蓋掉 */
       try{
-        const had = await Cloud.pull(curSlot());
-        if(had){ location.reload(); }
-        else { await Cloud.push(curSlot()); }
+        const slot = curSlot(), cloud = await Cloud.peek(slot), local = Save.peek(slot);
+        if(!cloud){ await Cloud.push(slot, true); return; }
+        const hasLocal = local && (local.totalKill > 0 || local.lv > 1);
+        if(!hasLocal){ Cloud.apply(slot, cloud); location.reload(); return; }
+        const cs = cloud.save || {}, same = (cs._ut || 0) === (local._ut || -1);
+        if(same) return;
+        /* 兩邊都有進度而且不一樣：讓使用者自己選，不偷偷蓋掉任何一邊 */
+        const useCloud = await askConfirm('雲端有一份進度（Lv ' + (cs.lv || 1) + '，打倒 ' + (cs.totalKill || 0) + ' 隻），這台也有一份（Lv ' + local.lv + '，打倒 ' + (local.totalKill || 0) + ' 隻）。要用哪一份？選到的會留下，另一份會被蓋掉。', '用雲端的', '用這台的');
+        if(useCloud){ Cloud.apply(slot, cloud); location.reload(); }
+        else { await Cloud.push(slot, true); }
       }catch(e){}
     };
     el.querySelector('#guestBtn').onclick = () => { goStep(step + 1); Sfx.ok(2); };
@@ -1300,6 +1307,7 @@ $('clearAll').onclick = async () => {
 /* ---------- 開場 ---------- */
 startCoins();
 paintUser();
+Cloud.refreshIfNewer().then(a => { if(a) location.reload(); }).catch(() => {});   // 在別的裝置玩過的話，開頁時自動換成較新的雲端進度
 paintPlay(); modeBadge();
 paintPlayer(); paintSlots(); paintGames(); paintStats();
 

@@ -349,3 +349,6 @@ body .setgroup .modebar button.on small,body .topicbar .modebar button.on small{
 .modeshow{background:#f1f3f6!important;border:1px solid #d9dcdf!important;border-radius:6px!important;box-shadow:none!important}
 .modeshow b{color:#1e3a5f!important}.modeshow span{color:#5c5c5c!important}
 .qbox .weak{color:#8a4b00!important;font-weight:700}
+/* logo 改用淺色版（深色字透明底，跟官網淺色頁一致）：角標回到白底細線 */
+.brandBadge{background:#fff!important;border:1px solid var(--line)!important}
+.brandBadge img{height:44px!important}

@@ -12,7 +12,7 @@
    每次要發布（`publish.ps1 -Go`）前先確認這個數字有沒有跟著這次的改動更新，
    跟共用檔的 `?v=` 快取版號是兩件事——`?v=` 只是防瀏覽器快取，這個號碼是給
    Steve／玩家回報問題時對版本用的，八頁角落都看得到（見 common.js 的 pagectrl）。 */
-const GAME_VERSION = '1.3.103';
+const GAME_VERSION = '1.4.0';
 
 const $ = id => document.getElementById(id);
 
@@ -1235,14 +1235,14 @@ const Voice = {
    衝突，索性拿掉那個可調整的批次大小，固定死每 1 隻就問，STAGE_QCOUNT 相關UI／模組
    一併移除（見 battle.html 拿掉 #stageqrow 那段）。標籤文字拿掉「10隻」的數字，
    因為現在永遠是1隻，講「每10隻」會誤導。 */
-const STAGE_ASK_KEY = 'mul99_stageAsk';
+const STAGE_ASK_NAME = 'mul99_stageAsk';
 const STAGE_ASK_MODES = [
   {k:'ask',  n:'每次都問',   d:'每答對10題、打死一隻就問要不要繼續'},
   {k:'auto', n:'只提示',    d:'每答對10題顯示過關，自動接著打'}
 ];
 const Stage = {
-  get(){ try{ const v = localStorage.getItem(STAGE_ASK_KEY); return STAGE_ASK_MODES.some(m=>m.k===v) ? v : 'ask'; }catch(e){ return 'ask'; } },
-  set(v){ try{ localStorage.setItem(STAGE_ASK_KEY, v); }catch(e){} },
+  get(){ try{ const v = localStorage.getItem(STAGE_ASK_NAME); return STAGE_ASK_MODES.some(m=>m.k===v) ? v : 'ask'; }catch(e){ return 'ask'; } },
+  set(v){ try{ localStorage.setItem(STAGE_ASK_NAME, v); }catch(e){} },
   bar(el, onChange){
     if(!el) return;
     el.className = 'topicbar';
@@ -1433,6 +1433,11 @@ const Cloud = {
   async logout(){
     // 先請伺服器把這個 token 從 KV 刪掉，再清本機（送不出去也無所謂，本機清掉就等於登出）
     try{ await this.req('/api/auth/logout', {method:'POST'}); }catch(e){}
+    this._set('');
+  },
+  /* 刪除帳號（雲端的帳號、登入憑證、存檔全清）；本機的角色與進度另外由呼叫端決定要不要留 */
+  async deleteAccount(password){
+    await this.req('/api/auth/delete', {method:'POST', body:{password}});
     this._set('');
   },
   slots(){ return this.req('/api/game/slots?game=' + this.GAME); },

@@ -482,6 +482,10 @@ body.atRoot .pagectrl .pcbtn[data-act="back"]{display:none}
   position:absolute;right:10px;top:10px;width:32px;height:32px;border-radius:10px;cursor:pointer;
   border:1px solid var(--line);background:#20132f;color:var(--dim);font-size:15px;line-height:1;
 }
+.siteFoot{text-align:center;padding:10px 0 calc(90px + env(safe-area-inset-bottom));font-size:13px}
+.siteFoot a{color:#5c5c5c;text-decoration:underline;display:inline-block;min-height:40px;line-height:40px}
+.linkbtn{background:none!important;border:0!important;box-shadow:none!important;text-decoration:underline;font-size:13px;color:#5c5c5c!important;min-height:40px;cursor:pointer}
+.dangerbtn{background:#b3261e!important;color:#fff!important;border-color:#b3261e!important}
 .namerow{margin:14px 0}
 .namerow label{display:block;font-size:12px;color:var(--dim);margin-bottom:6px;letter-spacing:1px}
 .namerow input{
@@ -571,8 +575,8 @@ body.atRoot .pagectrl .pcbtn[data-act="back"]{display:none}
 /* 左下那張大立繪在 1080～1400 會壓到內容，超寬螢幕才放出來 */
 @media (max-width:1399px){ .hero{display:none} }
 </style>
-<link rel="stylesheet" href="assets/skin2.css?v=20261129i">
-<script src="assets/chrome-icons.js?v=20261129i" defer></script>
+<link rel="stylesheet" href="assets/skin2.css?v=20261129k">
+<script src="assets/chrome-icons.js?v=20261129k" defer></script>
 <link rel="canonical" href="https://game.hunglun.com/">
 <!--seo-games--><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "@id": "https://game.hunglun.com/#app", "name": "邊玩邊變強", "url": "https://game.hunglun.com/", "description": "邊玩邊變強", "applicationCategory": "EducationalApplication", "operatingSystem": "All", "inLanguage": "zh-TW", "isAccessibleForFree": true, "audience": {"@type": "EducationalAudience", "educationalRole": "student"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TWD"}, "creator": {"@type": "Organization", "name": "鴻綸科技 Hunglun Technology", "url": "https://www.hunglun.com/", "@id": "https://www.hunglun.com/#organization"}, "publisher": {"@type": "Organization", "name": "鴻綸科技 Hunglun Technology", "url": "https://www.hunglun.com/", "@id": "https://www.hunglun.com/#organization"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "鴻綸科技", "item": "https://www.hunglun.com/"}, {"@type": "ListItem", "position": 2, "name": "學習專區", "item": "https://www.hunglun.com/tools/games"}, {"@type": "ListItem", "position": 3, "name": "邊玩邊變強", "item": "https://game.hunglun.com/"}]}]}</script>
 </head>
@@ -732,8 +736,23 @@ body.atRoot .pagectrl .pcbtn[data-act="back"]{display:none}
   </div>
 </div>
 
-<script src="assets/common.js?v=20261129i"></script>
-<script src="assets/topics-extra.js?v=20261129i"></script>
+<!-- 刪除帳號：自己做的確認視窗（不用瀏覽器內建的 confirm） -->
+<div class="modalwrap" id="delwin" role="dialog" aria-modal="true" aria-labelledby="delTitle">
+  <div class="modalbox">
+    <button class="xbtn" id="delClose" aria-label="關閉">✕</button>
+    <h2 id="delTitle">刪 除 帳 號</h2>
+    <div class="sub">雲端的帳號與存檔會全部刪除，無法復原。這台裝置上的角色與進度不受影響。</div>
+    <div class="namerow">
+      <label for="delPw">請輸入密碼確認</label>
+      <input id="delPw" type="password" autocomplete="current-password">
+    </div>
+    <div id="delMsg" class="sub" style="color:#c0392b;min-height:16px"></div>
+    <button class="btn dangerbtn" id="delGo">確 認 刪 除</button>
+  </div>
+</div>
+
+<script src="assets/common.js?v=20261129k"></script>
+<script src="assets/topics-extra.js?v=20261129k"></script>
 <script>Topic.lang = true;   /* 這一頁做得起注音／字母題（2026-08-27） */</script>
 <script>
 /* 遊戲清單：要加新遊戲只改這一份，卡片與紀錄都會自己長出來 */
@@ -876,13 +895,27 @@ $('statBtn').onclick = () => { paintStats(); $('statwin').classList.add('on'); }
 $('statClose').onclick = () => $('statwin').classList.remove('on');
 $('statwin').onclick = e => { if(e.target === $('statwin')) $('statwin').classList.remove('on'); };
 
+/* ---------- 刪除帳號 ---------- */
+function openDelAcct(){ $('delPw').value = ''; $('delMsg').textContent = ''; $('delwin').classList.add('on'); setTimeout(() => $('delPw').focus(), 50); }
+$('delClose').onclick = () => $('delwin').classList.remove('on');
+$('delwin').onclick = e => { if(e.target === $('delwin')) $('delwin').classList.remove('on'); };
+$('delGo').onclick = async () => {
+  const b = $('delGo'); b.disabled = true; $('delMsg').textContent = '';
+  try{ await Cloud.deleteAccount($('delPw').value); $('delwin').classList.remove('on'); paintUser(); }
+  catch(e){ $('delMsg').textContent = e.message || '刪除失敗，請稍後再試'; }
+  b.disabled = false;
+};
+
 /* ---------- 帳號狀態列：沒登入就是一顆登入鈕，登入了顯示名字與登出 ---------- */
 function paintUser(){
   const el = $('userbar');
   el.classList.toggle('guest', !Cloud.logged());
   if(Cloud.logged()){
-    el.innerHTML = '<b>👤 ' + Cloud.user() + '</b><span>進度會存到雲端</span>' +
-                   '<button id="logoutBtn">登出</button>';
+    const nm = document.createElement('span'); nm.textContent = Cloud.user();     // 名字一律當文字，不當 HTML
+    el.innerHTML = '<b>👤 <i id="unameSlot"></i></b><span>進度會存到雲端</span>' +
+                   '<button id="logoutBtn">登出</button><button id="delAcctBtn" class="linkbtn">刪除帳號</button>';
+    el.querySelector('#unameSlot').replaceWith(nm);
+    el.querySelector('#delAcctBtn').onclick = openDelAcct;
     el.querySelector('#logoutBtn').onclick = async () => {
       await Cloud.logout();
       paintUser();
@@ -1266,5 +1299,6 @@ goStep(jump || 0);
 <div style="position:fixed;left:6px;bottom:2px;font-size:9px;color:#ffffff33;pointer-events:none;z-index:1">
   注音發音：教育部《國語注音符號手冊》CC BY 4.0
 </div>
+<footer class="siteFoot"><a href="privacy.html">隱私與使用說明</a></footer>
 </body>
 </html>

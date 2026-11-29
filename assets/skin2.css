@@ -358,3 +358,11 @@ body .setgroup .modebar button.on small,body .topicbar .modebar button.on small{
 .userbar b{color:#1e3a5f!important}
 .userbar span,.userbar small{color:#5c5c5c!important}
 .userbar button{background:#fff!important;color:#1e3a5f!important;border:1.5px solid #cfd4da!important;border-radius:4px!important;box-shadow:none!important}
+/* 商用標準（2026-11-29）：下拉選單字級 16px 以上（iOS 點進去才不會自動放大畫面），關閉鈕觸控面積 40px 以上 */
+select,input,textarea{font-size:16px!important}
+.modalbox .xbtn,#hpClose{min-width:40px;min-height:40px}
+/* 帳號列：手機窄螢幕按鈕不折字，放不下就換行；刪除鈕用紅色確認 */
+.userbar{flex-wrap:wrap;row-gap:6px}
+.userbar button{white-space:nowrap}
+.userbar span{flex:1 1 90px}
+.modalbox .btn.dangerbtn{background:#b3261e!important;color:#fff!important;border-color:#b3261e!important;box-shadow:0 3px 0 #7d1a15!important}

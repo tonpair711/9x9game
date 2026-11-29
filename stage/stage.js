@@ -102,10 +102,21 @@
       const bob = (phase ? Math.sin(time / 1000 * 2.1 + phase) * 3 : Math.sin(time / 1000 * 2.4) * 1.5) * S.u;   // 上下浮動
       S.u = this.scale.height / 300;
       const px = (r.left - wr.left + r.width / 2) * k + off.x * S.u, py = (r.bottom - wr.top) * k + off.y * S.u - Math.abs(bob) * .5;
-      spr.setPosition(px, py);
-      spr.setScale(baseW / tx.width * kx * off.sx, baseH / tx.height * ky * breath * off.sy);
+      /* 手機窄畫面：怪物（尤其橫向的幽靈、蛇）會佔掉半個戰場，擠到主角身上。
+         怪物寬度限制在畫面 36%，並貼右緣（留 6px）；主角不受影響 */
+      let fit = 1, pxx = px;
+      if(phase){
+        const cw = this.scale.width, dw = baseW * kx * off.sx, lim = cw * .36;
+        if(dw > lim) fit = lim / dw;
+        const half = dw * fit / 2;
+        pxx = Math.max(px, Math.min(cw - half - 6, cw * .72));
+        if(px > cw - half - 6) pxx = Math.min(px, cw - half - 6);
+      }
+      if(phase) py = Math.min(py, this.scale.height - 2);      // 最高的怪腳不要被戰場下緣切掉
+      spr.setPosition(pxx, py);
+      spr.setScale(baseW / tx.width * kx * off.sx * fit, baseH / tx.height * ky * breath * off.sy * fit);
       spr.setAngle(off.rot + sway);
-      pos.x = px; pos.y = py - baseH * ky * off.sy * .5; pos.h = baseH;
+      pos.x = pxx; pos.y = py - baseH * ky * off.sy * fit * .5; pos.h = baseH * fit;
       if(this.fr % 4 === 0 || c.o == null){ const o = parseFloat(getComputedStyle(el).opacity); c.o = isNaN(o) ? 1 : o; }
       spr.setAlpha(c.o);
     }

@@ -14,3 +14,5 @@ body.stage3 .field.sc1 .scene .pic{background-image:url(../assets2/bg_sc1.webp)}
 body.stage3 .field.sc2 .scene .pic{background-image:url(../assets2/bg_sc2.webp)}
 body.stage3 .field.sc3 .scene .pic{background-image:url(../assets2/bg_sc3.webp)}
 body.stage3 .field.sc4 .scene .pic{background-image:url(../assets2/bg_sc4.webp)}
+/* 連擊魔法：舊的 DOM 魔法陣與投射物隱藏，改由舞台畫（從主角法杖發射） */
+body.stage3 #circle,body.stage3 #spell{display:none !important}

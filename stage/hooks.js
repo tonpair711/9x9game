@@ -26,19 +26,30 @@
   /* 技能的舊式特效（序列幀）改由上面的時間軸負責，這裡擋掉；法術連段等其他呼叫維持原樣 */
   const _fx = playFx;
   playFx = function(key, pt, opt){
-    if(live() && opt && SKILLS.some(s => s.fx === opt)) return null;
+    if(live() && opt && (SKILLS.some(s => s.fx === opt) || Object.values(SPELL_FX).includes(opt))) return null;
     return _fx.apply(this, arguments);
   };
 
   const _swing = heroSwing;
   heroSwing = function(onHit, tier){
-    if(live()){ S.swingFx(tier); S.poseSeq(S.poseMeta && S.poseMeta['hero_' + HERO.key + '_wind'] ? [['wind', 150], ['swing', 260], ['follow', 300]] : [['swing', 650]]); }
+    if(live()){
+      const h = $('hero2'); S.swingFx(tier);
+      setTimeout(() => { try{ h._swing && h._swing.cancel(); }catch(e){} }, 0);   // 舊的 132px 位移取消，改由舞台衝到怪物面前
+      S.dashAttack(SWING_MS, .40);
+      S.poseSeq(S.poseMeta && S.poseMeta['hero_' + HERO.key + '_wind'] ? [['wind', 150], ['swing', 260], ['follow', 300]] : [['swing', 650]]);
+    }
     return _swing.apply(this, arguments);
   };
 
+  const _spell = castSpell;
+  castSpell = function(sp){ if(live()) S.spellFx(sp); return _spell.apply(this, arguments); };
+
   const _fin = finisherSwing;
   finisherSwing = function(onHit){
-    if(live()) S.finisherFx();
+    if(live()){
+      S.finisherFx(); S.dashAttack(900, .42, 110);
+      setTimeout(() => { try{ $('hero2').getAnimations().forEach(a => a.cancel()); }catch(e){} }, 0);
+    }
     return _fin.apply(this, arguments);
   };
 

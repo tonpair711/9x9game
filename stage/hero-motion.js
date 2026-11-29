@@ -102,6 +102,48 @@
     });
   };
 
+
+  /* 普通攻擊與終結技：主角真的衝到怪物面前出手，命中點貼在怪物身上，再退回。
+     舊的 DOM 位移只有 132px，戰場放寬後離怪物還有幾百 px（Steve：根本沒打到怪物），這裡用 Phaser 偏移取代。 */
+  S.dashAttack = function(T, hitK, gap){
+    const sc = S.scene; if(!sc || !sc.hero.visible || !sc.mob.visible) return;
+    const o = S.off; sc.tweens.killTweensOf(o); reset(o);
+    const dx = (S.mp.x - S.hp.x) / S.u - (gap || 95);
+    sc.tweens.chain({ targets:o, tweens:[
+      { x:-18, sx:1.04, sy:.94, duration:T * (hitK - .19), ease:'Sine.easeIn' },
+      { x:dx, sx:1.08, sy:.97, rot:3, duration:T * .19, ease:'Cubic.easeIn' },
+      { x:dx + 8, sx:1.02, sy:1.02, rot:0, duration:T * .07, ease:'Quad.easeOut' },
+      { x:0, sx:1, sy:1, rot:0, duration:T * (1 - hitK - .07), ease:'Cubic.easeInOut', delay:T * .06 }
+    ] });
+  };
+
+  /* 連擊自動魔法：魔法陣在主角腳下 → 光球從法杖飛向怪物（或從怪物頭上落下）→ 命中爆開。
+     時間跟 battle.html castSpell 一致：260ms 發射、700ms 命中。 */
+  S.spellFx = function(sp){
+    const sc = S.scene; if(!sc || !sc.hero.visible || !sc.mob.visible) return;
+    const col = L.rgb(sp.color || '#ffd76a'), u = S.u;
+    const hx = S.hp.x, hy = S.hp.y, mx = S.mp.x, my = S.mp.y;
+    S.setPose && S.setPose('cast', 700);
+    L.ring(sc, hx, hy + 40 * u, col, 10 * u, 70 * u, 420, .8);
+    L.gather(sc, hx + 34 * u, hy - 20 * u, col, 260, 46);
+    L.after(sc, 120, () => L.ring(sc, hx, hy + 40 * u, col, 14 * u, 52 * u, 360, .7));
+    L.after(sc, 260, () => {
+      const arrive = () => {
+        L.glow(sc, mx, my, col, 130 * u, 380, .9);
+        L.ring(sc, mx, my, col, 8 * u, 74 * u, 380, .85);
+        L.burst(sc, mx, my, { tex:'spark', tint:[0xffffff, col], n:16, min:60, max:220, life:480, size:.5, rot:true });
+      };
+      if(sp.mode === 'drop'){
+        const x = mx, y0 = Math.max(10, my - 230 * u);
+        L.glow(sc, x, y0, col, 90 * u, 200, .8);
+        L.shot(sc, x, y0, mx, my, { color:col, tex:'glow', size:1.5, ms:220, ease:'Cubic.easeIn', trail:.9 }, arrive);
+      }else{
+        L.glow(sc, hx + 36 * u, hy - 24 * u, col, 80 * u, 180, .9);
+        L.shot(sc, hx + 36 * u, hy - 24 * u, mx, my, { color:col, tex:'glow', size:1.4, ms:420, ease:'Quad.easeIn', trail:.9 }, arrive);
+      }
+    });
+  };
+
   /* 命中碎片與衝擊環（取代 DOM 的 shards／impactAt） */
   S.hitBurst = function(crit, dir){
     const sc = S.scene; if(!sc) return;

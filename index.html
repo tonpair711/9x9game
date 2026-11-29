@@ -483,6 +483,7 @@ body.atRoot .pagectrl .pcbtn[data-act="back"]{display:none}
   border:1px solid var(--line);background:#20132f;color:var(--dim);font-size:15px;line-height:1;
 }
 .siteFoot{text-align:center;padding:10px 0 calc(90px + env(safe-area-inset-bottom));font-size:13px}
+.siteFoot .credit{font-size:12px;color:#5c5c5c;margin-top:2px}
 .siteFoot a{color:#5c5c5c;text-decoration:underline;display:inline-block;min-height:40px;line-height:40px}
 .linkbtn{background:none!important;border:0!important;box-shadow:none!important;text-decoration:underline;font-size:13px;color:#5c5c5c!important;min-height:40px;cursor:pointer}
 .dangerbtn{background:#b3261e!important;color:#fff!important;border-color:#b3261e!important}
@@ -575,8 +576,8 @@ body.atRoot .pagectrl .pcbtn[data-act="back"]{display:none}
 /* 左下那張大立繪在 1080～1400 會壓到內容，超寬螢幕才放出來 */
 @media (max-width:1399px){ .hero{display:none} }
 </style>
-<link rel="stylesheet" href="assets/skin2.css?v=20261130a">
-<script src="assets/chrome-icons.js?v=20261130a" defer></script>
+<link rel="stylesheet" href="assets/skin2.css?v=20261130b">
+<script src="assets/chrome-icons.js?v=20261130b" defer></script>
 <link rel="canonical" href="https://game.hunglun.com/">
 <!--seo-games--><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "@id": "https://game.hunglun.com/#app", "name": "邊玩邊變強", "url": "https://game.hunglun.com/", "description": "邊玩邊變強", "applicationCategory": "EducationalApplication", "operatingSystem": "All", "inLanguage": "zh-TW", "isAccessibleForFree": true, "audience": {"@type": "EducationalAudience", "educationalRole": "student"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TWD"}, "creator": {"@type": "Organization", "name": "鴻綸科技 Hunglun Technology", "url": "https://www.hunglun.com/", "@id": "https://www.hunglun.com/#organization"}, "publisher": {"@type": "Organization", "name": "鴻綸科技 Hunglun Technology", "url": "https://www.hunglun.com/", "@id": "https://www.hunglun.com/#organization"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "鴻綸科技", "item": "https://www.hunglun.com/"}, {"@type": "ListItem", "position": 2, "name": "學習專區", "item": "https://www.hunglun.com/tools/games"}, {"@type": "ListItem", "position": 3, "name": "邊玩邊變強", "item": "https://game.hunglun.com/"}]}]}</script>
 </head>
@@ -619,7 +620,7 @@ body.atRoot .pagectrl .pcbtn[data-act="back"]{display:none}
          common.js既有的共用元件，localStorage存的值battle.html直接讀，不用改任何
          戰鬥邏輯 -->
     <div id="stagewrap" class="setgroup">
-      <div class="sec"><h2>答對10題（打死一隻怪）要不要問繼續</h2><i></i></div>
+      <div class="sec"><h2>答對10題（打倒一隻怪）後，要不要先問你繼續</h2><i></i></div>
       <div id="stagebar"></div>
     </div>
     <div class="panel" id="arcadeHint" style="display:none">
@@ -751,14 +752,14 @@ body.atRoot .pagectrl .pcbtn[data-act="back"]{display:none}
   </div>
 </div>
 
-<script src="assets/common.js?v=20261130a"></script>
-<script src="assets/topics-extra.js?v=20261130a"></script>
+<script src="assets/common.js?v=20261130b"></script>
+<script src="assets/topics-extra.js?v=20261130b"></script>
 <script>Topic.lang = true;   /* 這一頁做得起注音／字母題（2026-08-27） */</script>
 <script>
 /* 遊戲清單：要加新遊戲只改這一份，卡片與紀錄都會自己長出來 */
 const GAMES = [
   {f:'battle.html', n:'勇者出擊', ac:'#f6c453', icon:'⚔️', main:true, img:'assets/fx_hero_ready.webp',
-   d:'答對就出手打怪，答錯被反擊。打中敵人害怕的乘法表傷害兩倍，還會掉裝備、升等級。',
+   d:'答對就出手打怪，答錯被反擊。打中敵人最怕的乘法題，傷害加倍，還會掉裝備、升等級。',
    da:'自己按攻擊與閃避打怪，敵人倒數完就撲上來。掉裝備、升等級一樣有，還能挑難度。',
    rec:() => Save.d.totalKill > 0
      ? '目前第 ' + (Save.d.stageNo || 1) + ' 關　打倒 ' + Save.d.totalKill + ' 隻'
@@ -863,18 +864,19 @@ function goStep(k){
 /* 左上角「返回上一層」在大廳的意思是「上一步」，不是瀏覽器上一頁（見 common.js pagectrl） */
 window.appBack = () => { if(step > 0){ goStep(step - 1); Sfx.ok(1); } };
 $('navBack').onclick = () => { goStep(step - 1); Sfx.ok(1); };
-function blockStep(){
+function blockStep(msg){
   const w = document.querySelector('.wrap');
+  if(msg) stepHint(msg);
   w.classList.add('shakeIt');
   setTimeout(() => w.classList.remove('shakeIt'), 400);
   Sfx.bad();
 }
 $('navNext').onclick = () => {
   /* 角色這一步沒建過角色不准往下走——跟登入一樣，沒有帳號就是進不去，不做「快速略過」 */
-  if(STEPS[step] === 's4' && !hasAnyChar()){ blockStep(); return; }
+  if(STEPS[step] === 's4' && !hasAnyChar()){ blockStep('先建立一個角色，才能繼續'); return; }
   /* 2026-08-30 Steve：題型不准偷偷預設九九乘法，練習模式一定要自己點過一個題型才能往下走；
      已登入帳號的人放行（信任已經是熟客，不用每次逼著重選）。娛樂模式沒有題型可選，不受影響。 */
-  if(STEPS[step] === 's2' && !Mode.isArcade() && !Topic.chosen() && !Cloud.logged()){ blockStep(); return; }
+  if(STEPS[step] === 's2' && !Mode.isArcade() && !Topic.chosen() && !Cloud.logged()){ blockStep('先點選一個要練的題目，才能繼續'); return; }
   if(step < STEPS.length - 1){ goStep(step + 1); Sfx.ok(2); }
   else { markGameLaunch(); location.href = 'battle.html'; }
 };
@@ -894,6 +896,26 @@ document.addEventListener('click', e => {
 $('statBtn').onclick = () => { paintStats(); $('statwin').classList.add('on'); };
 $('statClose').onclick = () => $('statwin').classList.remove('on');
 $('statwin').onclick = e => { if(e.target === $('statwin')) $('statwin').classList.remove('on'); };
+
+/* ---------- 共用小工具：轉義、自製確認視窗、提示條（不用瀏覽器內建的 confirm） ---------- */
+function escHtml(t){ return String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function askConfirm(msg, okText){
+  return new Promise(res => {
+    const w = document.createElement('div'); w.className = 'modalwrap on'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true');
+    w.innerHTML = '<div class="modalbox"><h2>請確認</h2><div class="sub" id="acMsg"></div><button class="btn dangerbtn" id="acOk"></button><button class="btn" id="acNo">取 消</button></div>';
+    w.querySelector('#acMsg').textContent = msg; w.querySelector('#acOk').textContent = okText || '確 認';
+    const done = v => { w.remove(); res(v); };
+    w.querySelector('#acOk').onclick = () => done(true); w.querySelector('#acNo').onclick = () => done(false);
+    w.onclick = e => { if(e.target === w) done(false); };
+    document.body.appendChild(w); w.querySelector('#acNo').focus();
+  });
+}
+let hintTimer = null;
+function stepHint(msg){
+  let el = document.getElementById('stepHint');
+  if(!el){ el = document.createElement('div'); el.id = 'stepHint'; el.setAttribute('role', 'alert'); document.body.appendChild(el); }
+  el.textContent = msg; el.classList.add('on'); clearTimeout(hintTimer); hintTimer = setTimeout(() => el.classList.remove('on'), 2800);
+}
 
 /* ---------- 刪除帳號 ---------- */
 function openDelAcct(){ $('delPw').value = ''; $('delMsg').textContent = ''; $('delwin').classList.add('on'); setTimeout(() => $('delPw').focus(), 50); }
@@ -931,11 +953,11 @@ function paintUser(){
        警語文字改成更白話的「換手機或電腦可能會消失」，不要用「清資料」這種術語。 */
     el.innerHTML =
       '<div class="acctHead"><span class="acctIcon">🐯</span><div><b>選擇你的冒險方式</b>' +
-      '<small>推薦先創建帳號，進度才不會不見</small></div></div>' +
+      '<small>推薦先註冊帳號，進度才不會不見</small></div></div>' +
       '<div class="acctrow acctrow3">' +
         '<button class="btn ghost" id="guestBtn"><span class="acctLbl">🎮 直接遊戲</span><small>換裝置一定會不見</small></button>' +
         '<button class="btn ghost" id="loginBtn"><span class="acctLbl">🔑 登入帳號</span><small>接回雲端進度</small></button>' +
-        '<button class="btn" id="regBtn"><span class="recTag">推薦</span><span class="acctLbl">✨ 創建帳號</span><small>換裝置也接得回來</small></button>' +
+        '<button class="btn" id="regBtn"><span class="recTag">推薦</span><span class="acctLbl">✨ 註冊帳號</span><small>換裝置也接得回來</small></button>' +
       '</div>';
     const afterAuth = async () => {
       paintUser();
@@ -1109,9 +1131,9 @@ $('delBtn').onclick = () => {
     location.reload();
   };
   /* 有登入雲端帳號的話用密碼把關，避免手滑或別人碰到手機就刪掉存了很久的角色；
-     沒登入（純本機）沒有密碼可核對，維持原本的 confirm() 二次確認 */
+     沒登入（純本機）沒有密碼可核對，改用自製確認視窗 askConfirm 二次確認 */
   if(Cloud.logged()) askDeletePassword(nm, doDelete);
-  else if(confirm('確定要刪除「' + nm + '」嗎？這個角色的等級、裝備、答題紀錄都會不見。')) doDelete();
+  else askConfirm('確定要刪除「' + nm + '」嗎？這個角色的等級、裝備、答題紀錄都會不見。', '確認刪除').then(ok => { if(ok) doDelete(); });
 };
 /* 用登入密碼確認要刪除哪個角色：直接打 /api/auth/login 驗證這組密碼對不對，
    對了才真的刪；密碼本身不留在前端也不用另外開後端 API。
@@ -1124,21 +1146,21 @@ function askDeletePassword(nm, onOk){
   box.className = 'pwwrap';
   box.innerHTML =
     '<div class="pwbox">' +
-      '<h3>刪除「' + nm + '」？</h3>' +
+      '<h3>刪除「' + escHtml(nm) + '」？</h3>' +
       '<p>等級、裝備、答題紀錄都會不見，且無法復原。輸入登入密碼確認：</p>' +
-      '<input id="delPw" type="password" maxlength="32" placeholder="登入密碼" autocomplete="current-password">' +
-      '<div class="pwmsg" id="delMsg"></div>' +
+      '<input id="delPwIn" type="password" maxlength="32" placeholder="登入密碼" autocomplete="current-password">' +
+      '<div class="pwmsg" id="delPwMsg"></div>' +
       '<div class="pwbtns"><button class="btn ghost" id="delCancel">取 消</button>' +
       '<button class="btn" id="delOk">確定刪除</button></div>' +
     '</div>';
   document.body.appendChild(box);
   const $$ = id => box.querySelector('#' + id);
-  const msg = (t, ok) => { const m = $$('delMsg'); m.textContent = t; m.style.color = ok ? 'var(--ok)' : 'var(--bad)'; };
+  const msg = (t, ok) => { const m = $$('delPwMsg'); m.textContent = t; m.style.color = ok ? 'var(--ok)' : 'var(--bad)'; };
   const close = () => box.remove();
-  setTimeout(() => $$('delPw').focus(), 60);
+  setTimeout(() => $$('delPwIn').focus(), 60);
   $$('delCancel').onclick = close;
   $$('delOk').onclick = async () => {
-    const pw = $$('delPw').value;
+    const pw = $$('delPwIn').value;
     if(!pw) return msg('請輸入密碼');
     $$('delOk').disabled = true;
     msg('確認中…', true);
@@ -1156,7 +1178,7 @@ function askDeletePassword(nm, onOk){
       $$('delOk').disabled = false;
     }
   };
-  $$('delPw').onkeydown = e => { if(e.key === 'Enter') $$('delOk').click(); };
+  $$('delPwIn').onkeydown = e => { if(e.key === 'Enter') $$('delOk').click(); };
   box.onclick = e => { if(e.target === box) close(); };
 }
 
@@ -1199,7 +1221,7 @@ function paintPlayer(){
   const full = d.lv >= MAX_LV;
   $('pexp').style.width = full ? '100%' : (d.exp / Save.needExp() * 100) + '%';
   $('pexpText').textContent = full
-    ? '已經滿等 Lv ' + MAX_LV
+    ? '已經滿級 Lv ' + MAX_LV
     : '經驗 ' + d.exp + ' / ' + Save.needExp();
   const g = d.gear || {}, names = SLOT_NAME;
   $('pgear').innerHTML = GEAR_SLOTS.map(k => {
@@ -1266,10 +1288,10 @@ function paintStats(){
     $('histLoginBtn').onclick = () => loginBox(paintStats, 'login');
   }
 }
-/* 2026-09-09 Steve：這顆鈕只清答題紀錄（答對/答錯統計、最近成績），不動等級/金幣/裝備——
+/* 2026-09-09 Steve：這顆鈕只清答題紀錄（答對／答錯統計、最近成績），不動等級/金幣/裝備——
    刪角色重練是完全不同的功能，要做也該放在「建立角色」那頁，不該混在這裡。 */
-$('clearAll').onclick = () => {
-  if(!confirm('確定要清除這個角色的答題紀錄嗎？答對/答錯統計與最近幾輪成績會清空，等級、金幣、裝備不受影響。')) return;
+$('clearAll').onclick = async () => {
+  if(!await askConfirm('確定要清除這個角色的答題紀錄嗎？答對／答錯統計與最近幾輪成績會清空，等級、金幣、裝備不受影響。', '確認清除')) return;
   try{ localStorage.removeItem(sk(STORE_KEY)); localStorage.removeItem(sk(HISTORY_KEY)); }catch(e){}
   Stats.data = {}; History.data = [];
   paintStats();
@@ -1296,9 +1318,7 @@ goStep(jump || 0);
 <script src="assets/audio.js?v=20260907e"></script>
 <script src="assets/lock.js?v=20260907e"></script>
 <!-- 2026-09-05：注音符號發音音檔取自教育部《國語注音符號手冊》，CC BY 4.0 授權需標示出處 -->
-<div style="position:fixed;left:6px;bottom:2px;font-size:9px;color:#ffffff33;pointer-events:none;z-index:1">
-  注音發音：教育部《國語注音符號手冊》CC BY 4.0
-</div>
-<footer class="siteFoot"><a href="privacy.html">隱私與使用說明</a></footer>
+<!-- 出處標示放在頁尾（隱私與使用說明連結旁），看得清楚 -->
+<footer class="siteFoot"><a href="privacy.html">隱私與使用說明</a><div class="credit">注音發音：教育部《國語注音符號手冊》（CC BY 4.0）</div></footer>
 </body>
 </html>

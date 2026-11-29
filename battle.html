@@ -1391,8 +1391,8 @@ body.playing .combat{display:flex}
   .modalbox{padding:18px 14px 14px}
 }
 </style>
-<link rel="stylesheet" href="assets/skin2.css?v=20261130a">
-<script src="assets/chrome-icons.js?v=20261130a" defer></script>
+<link rel="stylesheet" href="assets/skin2.css?v=20261130b">
+<script src="assets/chrome-icons.js?v=20261130b" defer></script>
 </head>
 <body>
 <h1>勇 者 出 擊</h1>
@@ -1558,7 +1558,7 @@ body.playing .combat{display:flex}
   <div class="tipwrap" id="tipwrap">
   <p class="tip" id="tipPractice">
     答對就出手，<b>答得越快傷害越高</b>；敵人上方的黃條倒數完會反擊。<br>
-    每隻敵人都有<b>害怕的乘法表</b>，打中弱點是<b>兩倍傷害</b>（出乘法題時才有）。<br>
+    每隻敵人都有<b>最怕的乘法題</b>，打中弱點是<b>兩倍傷害</b>（出乘法題時才有）。<br>
     連續答對會自動放魔法：<b>3 連火球術</b>、<b>5 連冰霜術</b>、<b>7 連落雷術</b>、<b>10 連聖光審判</b>（還會回血）。
   </p>
   <!-- 2026-09-04 第三十輪：內容依 ARCADE_ATK_MODE 由 paintTip() 動態寫入，這裡先放
@@ -1699,8 +1699,9 @@ body.playing .combat{display:flex}
   </div>
 </div>
 
-<script src="assets/common.js?v=20261130a"></script>
-<script src="assets/topics-extra.js?v=20261130a"></script>
+<script src="assets/common.js?v=20261130b"></script>
+<script src="assets/topics-extra.js?v=20261130b"></script>
+<script src="assets/stage-rules.js?v=20261130b"></script>
 <script>Topic.lang = true;   /* 這一頁做得起注音／字母題（2026-08-27） */</script>
 <script>
 /* 2026-08-30：這幾隻只有攻擊逐幀、沒有待機逐幀（SPR 字典本身要到後面才宣告，
@@ -2922,7 +2923,7 @@ $('buySpeed3').onclick = () => {
 function paintHeroBar(){
   setHp('heroHp', heroHp / maxHp);
   $('heroHpText').textContent = playerName() + ' Lv' + Save.d.lv +
-    (Save.d.lv >= MAX_LV ? '（滿等）' : '') + '　' + fmtN(heroHp) + ' / ' + fmtN(maxHp);
+    (Save.d.lv >= MAX_LV ? '（滿級）' : '') + '　' + fmtN(heroHp) + ' / ' + fmtN(maxHp);
   setBar($('heroMp'), heroMp / maxMp);
   $('heroMpText').textContent = 'MP ' + fmtN(heroMp) + ' / ' + fmtN(maxMp);
 }
@@ -3484,7 +3485,7 @@ function newQ(){
   }
   Voice.say(QQ);
   qStart = performance.now();
-  turnTime = timeForCombo(combo) * (mob.fast || 1);   // 連擊越高秒數越短；衝鋒型怪物再乘上去更短
+  turnTime = timeForCombo(combo) * (mob.fast || 1) * (arcade ? 1 : StageRules.timeMult(stageNo));   // 連擊越高秒數越短；衝鋒型怪物再乘上去更短；本關規則（速戰／混戰）再縮短
   telegraphed = false;
   mobTimer = turnTime;
   locked = false;
@@ -3992,7 +3993,7 @@ function answer(v, btn){
     else if(bombActive) { explodeBomb(); return; }        // 理論上tick()會先偵測到逾時，這裡是保險
     const speed = Math.max(1, Math.round((ANSWER_TIME - took) * 0.9));
     const isCrit = Math.random()*100 < P.crit;
-    let dmg = Math.round((P.atk*0.7 + speed) * (isWeak ? 2 : 1) * (1 + Math.min(combo,8)*0.06) * (isCrit ? 1.8 : 1) * (bombBonus ? 1.5 : 1));
+    let dmg = Math.round((P.atk*0.7 + speed) * (isWeak ? 2 : 1) * (1 + Math.min(combo,8)*0.06*(arcade ? 1 : StageRules.comboX(stageNo))) * (isCrit ? 1.8 : 1) * (bombBonus ? 1.5 : 1));
     const tier = comboVisualTier(combo);
     const useFinisher = finisherReady;           // combo三階段視覺／終結技，跟娛樂模式共用同一套（Steve已確認練習模式也開放）
     Sfx.ok(combo);
@@ -4133,6 +4134,12 @@ let shield = 0, shieldMax = 0;
 let evenShield = 0;
 let bombActive = false, bombTimer = 0, bombHitDuringWindow = false;
 const BOMB_TIME = 5;
+/* 戰場左上角的「本關規則」小標籤；標準關不顯示 */
+function paintRuleBadge(txt){
+  let el = document.getElementById('ruleBadge');
+  if(!el){ el = document.createElement('div'); el.id = 'ruleBadge'; el.setAttribute('role', 'status'); $('field').appendChild(el); }
+  el.textContent = txt; el.style.display = txt ? '' : 'none';
+}
 function summonGuards(){
   shieldMax = Math.round(mob.hp * 0.22);
   shield = shieldMax;
@@ -4249,6 +4256,7 @@ function mobAttack(){
      260 不變），讓下一回合的計時器晚一點才開始跑，跟動畫剩餘時間對不上的機率
      大幅降低。 */
   setTimeout(()=>{
+    if(!running) return;   // 已離開或結算後，排好的這一擊不再扣血
     if(arcade && performance.now() < invuln){        // 閃過了：不扣血
       // 完美閃避的必殺／慢動作已經在按下的當下給過了，這裡只補一般閃過的獎勵，不重複算
       dmgText(counterReady ? '完美閃避！' : '閃過！', true);
@@ -4333,6 +4341,7 @@ function killMob(){
   let gold = Math.round((18 + wave*8 + (mob.boss ? 70 : 0)) * Math.pow(1.10, round - 1)
                         * (1 + (HERO.gold || 0)));
   if(mob.bonus) gold *= 8;   // 2026-09-03第二十四輪：黃金哥布林，8倍金幣獎勵
+  if(!arcade) gold = Math.round(gold * StageRules.goldMult(stageNo));   // 本關規則的金幣加成
   const exp  = Math.round(mob.exp * Math.pow(1.15, round - 1));   // 經驗成長比血量快，見 setMob 的說明
   Save.d.gold += gold;
   earnGold += gold; earnExp += exp;
@@ -4495,6 +4504,11 @@ function setMob(){
   evenShield = mob.mathTrait === 'EVEN_SHIELD' ? 2 : 0;   // 2026-09-01第十輪：換怪重設乘法特性狀態
   stopBomb();
   mobMarkedUntil = 0;         // 換怪印記歸零，不能留到下一隻
+  /* 本關規則（每 10 關換一種）：堅盾／混戰關給非 Boss 怪帶護盾；標籤告訴玩家這一關有什麼不同 */
+  if(!arcade){
+    if(StageRules.wantGuard(stageNo, mob.boss)) summonGuards();
+    paintRuleBadge(StageRules.label(stageNo));
+  }
   $('mobWrap').classList.remove('shielded');
   $('mobWrap').classList.toggle('evenshield', evenShield > 0);
   $('mobWrap').classList.toggle('bonus', !!mob.bonus);
@@ -4558,7 +4572,7 @@ function paintUlt(){
 }
 function useUlt(){
   if(paused) return;
-  if(ult < 100 || !running || !mob) return;
+  if(ult < 100 || !running || !mob || locked || mobDead()) return;   // locked／mobDead：怪剛被打倒、等換怪時不能再放，否則會重複結算並跳過一隻怪
   if(skillBusy()) return;                     // 2026-09-03 Steve：施法中不能插必殺技
   skillBusyUntil = performance.now() + 1800;  // 必殺演出約 0.9s 動畫＋0.9s 結算，鎖到跑完
   ult = 0; paintUlt(); locked = true;
@@ -4806,7 +4820,7 @@ document.addEventListener('keydown', e => {
     }
   }
   const n = +e.key;
-  if(n >= 1 && n <= 4){ const b = $('ans').children[n-1]; b && b.click(); }
+  if(n >= 1 && n <= 4 && running && !paused){ const b = $('ans').children[n-1]; b && b.click(); }   // 暫停中不能用鍵盤答題
   if(e.key === ' ') useUlt();
 });
 
@@ -4881,6 +4895,7 @@ function setPause(on, silent){
       liveNotes.forEach(n => { if(!n.judged) n.hitAt += dt; });
       lastSpawnAt += dt;
       if(comboFxUntil) comboFxUntil += dt;
+      if(qStart) qStart += dt;   // 題目開始時間也要平移，否則暫停久了「快答」與拆彈計時會被誤判超時
     }
     try{ fieldAnims().forEach(a => a.play()); }catch(e){}
     startLoop();

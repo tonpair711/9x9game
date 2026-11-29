@@ -12,7 +12,7 @@
    每次要發布（`publish.ps1 -Go`）前先確認這個數字有沒有跟著這次的改動更新，
    跟共用檔的 `?v=` 快取版號是兩件事——`?v=` 只是防瀏覽器快取，這個號碼是給
    Steve／玩家回報問題時對版本用的，八頁角落都看得到（見 common.js 的 pagectrl）。 */
-const GAME_VERSION = '1.4.3';
+const GAME_VERSION = '1.5.0';
 
 const $ = id => document.getElementById(id);
 
@@ -43,11 +43,13 @@ const sk = base => base + '_s' + curSlot();          // 這一格專用的 key
     for(const base of ['mul99_save', 'mul99_stats']){
       const old = localStorage.getItem(base);
       if(old && !localStorage.getItem(base + '_s1')) localStorage.setItem(base + '_s1', old);
+      if(old && localStorage.getItem(base + '_s1')) localStorage.removeItem(base);   // 搬完就刪舊鍵，否則刪掉第 1 格角色後重整會從舊鍵復活
     }
     for(let i = localStorage.length - 1; i >= 0; i--){
       const k = localStorage.key(i);
       if(k && k.startsWith('mul99_best_') && !/_s\d$/.test(k) && !localStorage.getItem(k + '_s1')){
         localStorage.setItem(k + '_s1', localStorage.getItem(k));
+        localStorage.removeItem(k);
       }
     }
   }catch(e){}
@@ -135,6 +137,8 @@ function emptyGear(){ const g={}; for(const k of GEAR_SLOTS) g[k]=null; return g
 /* 舊存檔只有四格（沒有頭盔與戒指），載入時要補齊，
    不然 Save.d.gear.helmet 是 undefined，畫面會少畫兩格 */
 function fixGear(d){
+  if(!Array.isArray(d.bag)) d.bag = [];   // 存檔壞掉（bag 為空值）時補回，否則掉寶就會當機
+  for(const k of ['gold','exp','lv','totalKill']) if(k in d && !Number.isFinite(+d[k])) d[k] = 0; else if(k in d) d[k] = +d[k];
   d.gear = Object.assign(emptyGear(), d.gear || {});
   for(const k of Object.keys(d.gear)) if(!GEAR_SLOTS.includes(k)) delete d.gear[k];
   return d;
@@ -451,6 +455,8 @@ function gearLine(it){
 
 /* ---------- 音效（WebAudio 現場合成，不用外部檔案） ---------- */
 let _ac = null;
+/* iOS Safari 的音效引擎預設是暫停的，要在使用者碰螢幕時喚醒一次，之後的音效才出得來 */
+document.addEventListener('pointerdown', () => { try{ if(_ac && _ac.state === 'suspended') _ac.resume(); }catch(e){} }, {passive:true});
 /* 所有合成音效共用的出口（2026-11-03）：先過一顆壓縮器再出聲，連擊、技能、打擊音疊在一起時
    不會爆音破音。第一次用到才建，建失敗就退回直接出聲，不影響遊戲。 */
 let _comp = null;
@@ -1237,7 +1243,7 @@ const Voice = {
    因為現在永遠是1隻，講「每10隻」會誤導。 */
 const STAGE_ASK_NAME = 'mul99_stageAsk';
 const STAGE_ASK_MODES = [
-  {k:'ask',  n:'每次都問',   d:'每答對10題、打死一隻就問要不要繼續'},
+  {k:'ask',  n:'每次都問',   d:'每答對10題、打倒一隻就問要不要繼續'},
   {k:'auto', n:'只提示',    d:'每答對10題顯示過關，自動接著打'}
 ];
 const Stage = {
@@ -1338,7 +1344,7 @@ addEventListener('DOMContentLoaded', () => {
     /* 2026-09-03 Steve：返回鍵要做明顯一點——加「返回」字、金色實心，跟旁邊兩顆小工具鈕區隔 */
     '<button type="button" class="pcbtn pcback" data-act="back" aria-label="返回上一頁" title="返回上一頁"><span>←</span>返回</button>' +
     '<button type="button" class="pcbtn" data-act="reload" aria-label="重新整理" title="重新整理">⟳</button>' +
-    '<button type="button" class="pcbtn" data-act="clearcache" aria-label="清除快取，抓最新版本" title="畫面跑版／怪怪的？點這裡清快取重載">🧹</button>' +
+    '<button type="button" class="pcbtn" data-act="clearcache" aria-label="清除暫存，抓最新版本" title="畫面怪怪的？點這裡清除暫存，重新載入">🧹</button>' +
     '<span class="pcver" title="目前版本，回報問題時可以附上這個號碼">v' + GAME_VERSION + '</span>';
   box.addEventListener('click', async e => {
     const b = e.target.closest('.pcbtn'); if(!b) return;
@@ -1410,10 +1416,15 @@ const Cloud = {
     opt = opt || {};
     const headers = Object.assign({'Content-Type':'application/json'}, opt.headers || {});
     if(this.logged()) headers['X-Session-Token'] = this.token();
-    const r = await fetch(this.API + path, {
-      method: opt.method || 'GET', headers,
-      body: opt.body ? JSON.stringify(opt.body) : undefined
-    });
+    const ac = new AbortController(), to = setTimeout(() => ac.abort(), 15000);   // 網路掛住時 15 秒放棄，畫面才不會一直沒反應
+    let r;
+    try{
+      r = await fetch(this.API + path, {
+        method: opt.method || 'GET', headers, signal: ac.signal,
+        body: opt.body ? JSON.stringify(opt.body) : undefined
+      });
+    }catch(e){ if(e && e.name === 'AbortError') throw new Error('網路太慢，請稍後再試'); throw e; }
+    finally{ clearTimeout(to); }
     let j = null;
     try{ j = await r.json(); }catch(e){}
     if(r.status === 401 && !(j && j.error && j.error.message === '密碼不對')) this._set('');   // token 過期就當作登出；刪除帳號時輸錯密碼不算過期
@@ -1460,7 +1471,7 @@ const Cloud = {
     try{
       if(d.save)  localStorage.setItem(SAVE_KEY + '_s' + slot, JSON.stringify(d.save));
       if(d.stats) localStorage.setItem(STORE_KEY + '_s' + slot, JSON.stringify(d.stats));
-      if(d.best)  for(const k in d.best) localStorage.setItem(k, d.best[k]);
+      if(d.best)  for(const k in d.best) if(k.startsWith('mul99_best_')) localStorage.setItem(k, String(d.best[k]));   // 只收最佳成績的鍵，避免存檔內容覆寫登入憑證等其他資料
     }catch(e){}
     return true;
   },
@@ -1480,7 +1491,7 @@ const Cloud = {
       this._t = null;
       if(!this._dirty) return;
       this._dirty = false;
-      this.push().catch(()=>{});
+      this.push().catch(() => { this._dirty = true; });   // 傳失敗要記得還沒傳上去，下次存檔或關頁時再補
     }, 4000);
   },
   /* 關頁面前補傳一次。sendBeacon 沒辦法帶自訂 header（token 就送不出去），
@@ -1517,11 +1528,11 @@ function loginBox(onDone, startMode){
          時間點），預設收合成一行摘要，點了才展開完整條文——不強迫每個小朋友/家長在
          能玩之前先讀一大段字，但要看的人找得到、看得懂。 */
       '<details class="pwPrivacy" id="lgPrivacy" style="display:none">' +
-        '<summary>只需要帳號和密碼，不問真實姓名／電話 — 個資保護說明</summary>' +
+        '<summary>只需要帳號和密碼，不問真實姓名或電話，隱私說明如下</summary>' +
         '<p>註冊只會請你填「自訂帳號名稱」與「密碼」，不會問真實姓名、手機、地址或' +
         'email。密碼會先加密雜湊過才存起來，連我們自己都看不到你的原始密碼。</p>' +
         '<p>蒐集這些資料唯一的用途是「登入驗證」與「把你的等級／裝備／答題紀錄接到' +
-        '雲端，換手機換電腦也接得回來」——不會用在廣告、不會賣給或分享給第三方、' +
+        '雲端，換手機換電腦也接得回來」。不會用在廣告、不會賣給或分享給第三方、' +
         '不會拿去做這個功能以外的事。資料存在 Cloudflare 的雲端服務上，帳號存在' +
         '期間會一直保留，登出不會刪除。</p>' +
         '<p>國小學生使用建議請家長協助設定帳號。想查詢、更正或刪除已註冊的帳號與' +

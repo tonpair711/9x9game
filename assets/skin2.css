@@ -352,3 +352,9 @@ body .setgroup .modebar button.on small,body .topicbar .modebar button.on small{
 /* logo 改用淺色版（深色字透明底，跟官網淺色頁一致）：角標回到白底細線 */
 .brandBadge{background:#fff!important;border:1px solid var(--line)!important}
 .brandBadge img{height:44px!important}
+
+/* 已登入的帳號列：原本深紫底，字被主色吃掉；改白底細線、深色字 */
+.userbar,.userbar:not(.guest){background:#fff!important;border:1px solid var(--line)!important;border-radius:6px!important;box-shadow:none!important;color:#1a1a1a!important}
+.userbar b{color:#1e3a5f!important}
+.userbar span,.userbar small{color:#5c5c5c!important}
+.userbar button{background:#fff!important;color:#1e3a5f!important;border:1.5px solid #cfd4da!important;border-radius:4px!important;box-shadow:none!important}

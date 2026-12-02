@@ -382,7 +382,8 @@ body{padding-bottom:16px}
 .enhmax{margin-top:8px;font-size:11px;color:var(--gold2);text-align:center}
 .enhmsg{
   position:absolute;left:50%;top:22%;transform:translateX(-50%);z-index:30;pointer-events:none;
-  font-size:clamp(20px,4.6vw,30px);font-weight:900;text-shadow:0 3px 10px #000,0 0 20px currentColor;
+  font-size:clamp(18px,4.2vw,26px);font-weight:900;white-space:nowrap;
+  background:#1a1028;padding:8px 20px;border-radius:999px;box-shadow:0 6px 20px #0006;   /* 2026-12-02 深色藥丸底：浮在白色視窗上，淺黃字才看得見 */
   animation:enhPop 1.4s cubic-bezier(.2,1.5,.4,1) forwards;
 }
 @keyframes enhPop{
@@ -913,6 +914,54 @@ body.playing .combatLog{display:block}
 .bagitem.better{box-shadow:0 0 0 2px #4ade8066 inset}
 .empty-tip{text-align:center;color:var(--dim);font-size:12px;padding:14px}
 
+/* ===== 裝備頁 2.0（2026-12-02 Steve：裝備與背包頁看不清楚）=====
+   原則：白底深字、稀有度用色框、每格標部位、背包標 ▲▼ 差多少、按鈕至少 44px */
+.power{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:6px}
+.slots{gap:10px}
+.slot2{position:relative;background:#fff;border:2px solid var(--rc,#cbd5e1);border-radius:14px;padding:30px 10px 10px;
+  display:flex;flex-direction:column;gap:8px;text-align:left;min-height:96px}
+.slot2.empty{border-style:dashed;border-color:#c9ced6;background:#fafafa}
+.slot2.r3,.bagitem2.r3{box-shadow:0 0 0 3px #f6c45377}
+.slot2.r2,.bagitem2.r2{box-shadow:0 0 0 2px #c084fc44}
+.slotTag{font-style:normal;font-size:12px;font-weight:800;letter-spacing:1px;color:#fff;background:#1e3a5f;border-radius:6px;padding:2px 8px}
+.slot2 > .slotTag{position:absolute;top:0;left:0;border-radius:12px 0 10px 0;padding:3px 12px}
+.s2top{display:flex;gap:8px;align-items:center}
+.slot2 .ic,.bagitem2 .ic{font-size:26px;line-height:1;flex:none}
+.slot2 .nm{font-size:14px;font-weight:800;color:#1a1a1a;line-height:1.3}
+.slot2.empty .nm{color:#5c5c5c;font-weight:700}
+.rar{font-style:normal;font-size:11px;font-weight:800;color:#1a1a1a;background:var(--rc,#cbd5e1);border-radius:99px;padding:1px 9px;display:inline-block}
+.srs{display:flex;flex-direction:column;gap:3px}
+.sr{display:flex;align-items:baseline;gap:6px;font-size:13px;color:#1a1a1a;font-weight:700}
+.sr b{font-weight:500;color:#5c5c5c;min-width:4.6em;font-size:12px}
+.sr i{font-style:normal;font-size:12px;font-weight:800;margin-left:auto}
+.sr i.up{color:#15803d}.sr i.dn{color:#b91c1c}
+.slot2 .hint{font-size:12px;color:#5c5c5c}.slot2 .hint b{color:#15803d;font-size:14px}
+.enhbtn2{display:flex;flex-direction:column;gap:1px;text-align:center;padding:8px 6px;border-radius:10px;min-height:44px;
+  border:1px solid #1e3a5f;background:#eef3fa;color:#1e3a5f;cursor:pointer;font-family:inherit}
+.enhbtn2 b{font-size:14px;font-weight:800}
+.enhbtn2 span{font-size:11px;font-weight:600;color:#333}
+.enhbtn2 .odds{color:#166534;font-weight:800}
+.enhbtn2.risky{background:#fff1f1;border-color:#b91c1c}.enhbtn2.risky b{color:#b91c1c}.enhbtn2.risky .odds{color:#b91c1c}
+.enhbtn2.no{background:#f1f3f6;border-color:#c9ced6;cursor:default}.enhbtn2.no b,.enhbtn2.no span,.enhbtn2.no .odds{color:#5c5c5c}
+.enhbtn2:active:not(.no){transform:translateY(2px)}
+.bagfilter{display:flex;gap:6px;flex-wrap:wrap}
+.bf{min-height:36px;padding:4px 12px;border-radius:99px;border:1px solid #c9ced6;background:#fff;color:#1e3a5f;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit}
+.bf.on{background:#1e3a5f;border-color:#1e3a5f;color:#fff}
+.baglist{gap:10px}
+.bagitem2{background:#fff;border:1px solid var(--line);border-left:6px solid var(--rc,#cbd5e1);border-radius:12px;padding:10px 12px;
+  display:flex;flex-direction:column;gap:8px;text-align:left}
+.bagitem2.better{background:#f4fbf6;border-color:#bfe3c9;border-left-color:var(--rc,#cbd5e1)}
+.bi-head{display:flex;gap:10px;align-items:center}
+.bi-name b{display:block;font-size:15px;font-weight:800;color:#1a1a1a;line-height:1.3}
+.bi-name .tags{display:flex;gap:6px;margin-top:3px;align-items:center}
+.bi-name .slotTag{padding:1px 8px}
+.bi-note{font-size:12px;font-weight:700}.bi-note.up{color:#15803d}.bi-note.dn{color:#5c5c5c}
+.bi-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bi-btns button{min-height:44px;border-radius:10px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;
+  border:1px solid #c9ced6;background:#fff;color:#1e3a5f}
+.bi-btns .eq{background:#1e3a5f;color:#fff;border-color:#1e3a5f}
+.bi-btns button:active{transform:translateY(2px)}
+
 /* ===== 魔法 ===== */
 .spell{
   position:absolute;z-index:7;pointer-events:none;height:38%;left:16%;bottom:22%;
@@ -1391,8 +1440,8 @@ body.playing .combat{display:flex}
   .modalbox{padding:18px 14px 14px}
 }
 </style>
-<link rel="stylesheet" href="assets/skin2.css?v=20261202c">
-<script src="assets/chrome-icons.js?v=20261202c" defer></script>
+<link rel="stylesheet" href="assets/skin2.css?v=20261202d">
+<script src="assets/chrome-icons.js?v=20261202d" defer></script>
 </head>
 <body>
 <h1>勇 者 出 擊</h1>
@@ -1623,8 +1672,8 @@ body.playing .combat{display:flex}
     <div class="scrollbar" id="scrollBar"></div>
     <div class="slots" id="slots"></div>
     <div class="autobar">
-      <button id="autoEq">✨ 一鍵裝備（自動換上更好的）</button>
-      <button id="sellAll">💰 一鍵賣出（背包全部裝備）</button>
+      <button id="autoEq">✨ 一鍵換上更好的</button>
+      <button id="sellAll">💰 賣掉用不到的</button>
     </div>
     <div class="baglist" id="baglist"></div>
     <button class="btn" id="closeGear" style="width:100%;margin-top:14px">關 閉</button>
@@ -1699,9 +1748,9 @@ body.playing .combat{display:flex}
   </div>
 </div>
 
-<script src="assets/common.js?v=20261202c"></script>
-<script src="assets/topics-extra.js?v=20261202c"></script>
-<script src="assets/stage-rules.js?v=20261202c"></script>
+<script src="assets/common.js?v=20261202d"></script>
+<script src="assets/topics-extra.js?v=20261202d"></script>
+<script src="assets/stage-rules.js?v=20261202d"></script>
 <script>Topic.lang = true;   /* 這一頁做得起注音／字母題（2026-08-27） */</script>
 <script>
 /* 2026-08-30：這幾隻只有攻擊逐幀、沒有待機逐幀（SPR 字典本身要到後面才宣告，
@@ -2689,6 +2738,33 @@ function hasBetter(){
     return !cur || gearScore(it) > gearScore(cur);   // 用含強化的分數，跟一鍵裝備同一套標準
   });
 }
+/* ---------- 裝備頁的比較與顯示（2026-12-02 重做）----------
+   參考 Diablo／Prodigy 這類遊戲的通則：稀有度用色框、背包裡比身上強的標綠色 ▲ 並顯示差多少、
+   每格寫清楚是哪個部位。屬性顯示只有這一份清單，身上的格子與背包的列共用。 */
+const GEAR_STATS = [
+  {k:'atk',  n:'攻擊',     fmt:v => '+' + v},
+  {k:'hp',   n:'血量',     fmt:v => '+' + v},
+  {k:'crit', n:'爆擊',     fmt:v => '+' + v + '%'},
+  {k:'ult',  n:'必殺充能', fmt:v => '+' + v},
+  {k:'cdr',  n:'技能冷卻', fmt:v => '-' + v + '%'}
+];
+let bagFilter = 'all';                                   // 背包篩選：all 或部位 key（只記在這次開啟，不存檔）
+const statVal = (it, k) => !it ? 0 : (k === 'cdr' ? Math.min(30, gearStat(it, k)) : gearStat(it, k));
+const rarIdx = it => Math.max(0, RARITY.findIndex(r => r.k === it.rarity));
+/* cur 不給＝不比較（身上自己那件）；cur 給 null＝比空格（全部算新增）；給物件＝標跟它差多少 */
+function statRowsHtml(it, cur){
+  return GEAR_STATS.map(s => {
+    const v = statVal(it, s.k), c = statVal(cur, s.k);
+    if(!v && !c) return '';
+    let tag = '';
+    if(cur !== undefined){
+      const d = v - c;
+      if(d > 0) tag = '<i class="up">▲ ' + d + '</i>';
+      else if(d < 0) tag = '<i class="dn">▼ ' + (-d) + '</i>';
+    }
+    return '<span class="sr"><b>' + s.n + '</b>' + (v ? s.fmt(v) : '沒有') + tag + '</span>';
+  }).join('');
+}
 function paintGear(){
   P = Save.power();
   $('power').innerHTML =
@@ -2700,45 +2776,56 @@ function paintGear(){
   const slotName = SLOT_NAME;
   $('slots').innerHTML = GEAR_SLOTS.map(k => {
     const it = Save.d.gear[k];
-    if(!it) return '<div class="slot empty"><div class="ic">➕</div><div class="nm">' +
-      slotName[k] + '</div><div class="st2">還沒有裝備</div></div>';
+    const nBag = Save.d.bag.filter(x => x.slot === k).length;
+    if(!it) return '<div class="slot2 empty"><div class="slotTag">' + slotName[k] + '</div>' +
+      '<div class="s2top"><span class="ic">➕</span><div class="nm">還沒有裝備</div></div>' +
+      '<div class="hint">' + (nBag ? '背包有 <b>' + nBag + '</b> 件可以裝' : '打倒敵人會掉') + '</div></div>';
     const lv = enhLv(it), cost = enhCost(it), rate = enhRate(lv);
     const risky = enhBoom(lv);
     const can = lv < ENH_MAX && Save.d.gold >= cost && (Save.d.scroll || 0) >= 1;
-    return '<div class="slot" style="border-style:solid;border-color:' + it.color + '">' +
-      '<div class="ic">' + it.icon + '</div>' +
-      '<div class="nm" style="color:' + it.color + '">' + it.name + enhTag(it) + '</div>' +
-      '<div class="st2">' + gearLine(it) + '</div>' +
+    return '<div class="slot2 r' + rarIdx(it) + '" style="--rc:' + it.color + '">' +
+      '<div class="slotTag">' + slotName[k] + '</div>' +
+      '<div class="s2top"><span class="ic">' + it.icon + '</span>' +
+        '<div><div class="nm">' + it.name + enhTag(it) + '</div><em class="rar">' + it.rarity + '</em></div></div>' +
+      '<div class="srs">' + statRowsHtml(it) + '</div>' +
       (lv >= ENH_MAX
         ? '<div class="enhmax">已經滿級 +' + ENH_MAX + '</div>'
-        : '<button class="enhbtn' + (can ? '' : ' no') + (risky ? ' risky' : '') + '" data-enh="' + k + '">' +
-            '強化 +' + (lv+1) + (risky ? ' ⚠' : '') +
-            '<small>' + enhPreview(it) + '</small>' +
-            '<small>卷軸 1 ＋ ' + cost + ' 金幣・' +
-            (risky ? '成功 ' + rate + '%，失敗會爆' : '一定成功') + '</small></button>') +
+        : '<button class="enhbtn2' + (can ? '' : ' no') + (risky ? ' risky' : '') + '" data-enh="' + k + '">' +
+            '<b>強化 +' + (lv+1) + (risky ? ' ⚠' : '') + '</b>' +
+            '<span>' + enhPreview(it) + '</span>' +
+            '<span>卷軸 1 張 ＋ ' + cost + ' 金幣</span>' +
+            '<span class="odds">' + (risky ? '成功 ' + rate + '%，失敗會消失' : '一定成功') + '</span></button>') +
       '</div>';
   }).join('');
 
   $('autoEq').classList.toggle('no', !hasBetter());
-  $('sellAll').classList.toggle('no', !Save.d.bag.length);
+  $('sellAll').classList.toggle('no', !junkItems().length);
 
   const sp = scrollPrice();
   $('scrollBar').innerHTML =
     '<span>📜 強化卷軸 <b>' + (Save.d.scroll || 0) + '</b> 張</span>' +
     '<button id="buyScroll"' + (Save.d.gold < sp ? ' class="no"' : '') + '>買一張 ' + fmtN(sp) + ' 金幣</button>';
 
-  const bag = Save.d.bag.slice().sort((a,b)=>gearScore(b)-gearScore(a));
-  $('baglist').innerHTML = bag.length ? bag.map(it => {
-    const cur = Save.d.gear[it.slot];
+  const bagAll = Save.d.bag.slice().sort((a,b)=>gearScore(b)-gearScore(a));
+  if(bagFilter !== 'all' && !bagAll.some(x => x.slot === bagFilter)) bagFilter = 'all';   // 那個部位賣光了就回全部
+  const bag = bagFilter === 'all' ? bagAll : bagAll.filter(x => x.slot === bagFilter);
+  const chips = bagAll.length < 2 ? '' :
+    '<div class="bagfilter">' + [['all', '全部', bagAll.length]].concat(
+      GEAR_SLOTS.filter(k => bagAll.some(x => x.slot === k)).map(k => [k, slotName[k], bagAll.filter(x => x.slot === k).length])
+    ).map(c => '<button class="bf' + (c[0] === bagFilter ? ' on' : '') + '" data-bf="' + c[0] + '">' + c[1] + ' ' + c[2] + '</button>').join('') + '</div>';
+  $('baglist').innerHTML = chips + (bag.length ? bag.map(it => {
+    const cur = Save.d.gear[it.slot] || null;
     const better = !cur || gearScore(it) > gearScore(cur);
-    return '<div class="bagitem' + (better ? ' better' : '') + '">' +
-      '<div class="ic">' + it.icon + '</div>' +
-      '<div class="info"><b style="color:' + it.color + '">' + it.name + enhTag(it) +
-        ' <span class="rar">' + it.rarity + '</span>' + (better ? ' ⬆' : '') + '</b>' +
-        '<small>' + gearLine(it) + '</small></div>' +
-      '<button class="eq" data-eq="' + it.id + '">裝備</button>' +
-      '<button data-sell="' + it.id + '">賣 ' + sellPrice(it) + '</button></div>';
-  }).join('') : '<div class="empty-tip">背包是空的，打倒敵人就會掉裝備</div>';
+    return '<div class="bagitem2 r' + rarIdx(it) + (better ? ' better' : '') + '" style="--rc:' + it.color + '">' +
+      '<div class="bi-head"><span class="ic">' + it.icon + '</span>' +
+        '<div class="bi-name"><b>' + it.name + enhTag(it) + '</b>' +
+        '<span class="tags"><em class="rar">' + it.rarity + '</em><em class="slotTag">' + slotName[it.slot] + '</em></span></div></div>' +
+      '<div class="srs">' + statRowsHtml(it, cur) + '</div>' +
+      '<div class="bi-note ' + (better ? 'up' : 'dn') + '">' +
+        (!cur ? '這個部位還空著，裝上就變強' : better ? '比身上的強，建議換上' : '比身上的弱，可以賣掉換金幣') + '</div>' +
+      '<div class="bi-btns"><button class="eq" data-eq="' + it.id + '">裝備</button>' +
+      '<button data-sell="' + it.id + '">賣 ' + sellPrice(it) + ' 金幣</button></div></div>';
+  }).join('') : '<div class="empty-tip">背包是空的，打倒敵人就會掉裝備</div>');
   paintTop();
 }
 const sellPrice = it => Math.max(5, Math.round(gearScore(it) * 0.8));
@@ -2874,7 +2961,8 @@ $('slots').addEventListener('click', e => {
   if(b) enhance(b.dataset.enh);
 });
 $('baglist').addEventListener('click', e => {
-  const eq = e.target.closest('[data-eq]'), sl = e.target.closest('[data-sell]');
+  const eq = e.target.closest('[data-eq]'), sl = e.target.closest('[data-sell]'), bf = e.target.closest('[data-bf]');
+  if(bf){ bagFilter = bf.dataset.bf; paintGear(); return; }
   if(eq) equip(eq.dataset.eq);
   else if(sl) sell(sl.dataset.sell);
 });
@@ -2886,6 +2974,38 @@ $('autoEq').onclick = () => {
   Sfx.ok(3);
   enhShout('換上 ' + changed.length + ' 件更好的裝備', '#ffe066');
 };
+/* 一鍵賣出（2026-12-02 補上：按鈕 11-29 加了但從沒接處理，按了沒反應）。
+   只賣「比身上同部位弱或一樣」的；比身上強、或那個部位還空著的一律留著，
+   一鍵賣光會把好裝備一起賣掉，小朋友會很難過。賣之前先跳確認視窗講清楚件數與金幣。 */
+function junkItems(){
+  return Save.d.bag.filter(it => { const cur = Save.d.gear[it.slot]; return cur && gearScore(it) <= gearScore(cur); });
+}
+function askSellJunk(){
+  const junk = junkItems();
+  if(!junk.length){ enhShout('沒有可以賣的，背包裡的都比身上強', '#a5b4fc'); Sfx.tick(); return; }
+  const gold = junk.reduce((a, it) => a + sellPrice(it), 0), keep = Save.d.bag.length - junk.length;
+  const box = document.createElement('div');
+  box.className = 'pwwrap';
+  box.innerHTML =
+    '<div class="pwbox">' +
+      '<h3>賣掉用不到的裝備</h3>' +
+      '<p>要賣掉 <b>' + junk.length + '</b> 件比身上弱的裝備，共得 <b>' + fmtN(gold) + '</b> 金幣。' +
+        (keep ? '<br>比身上強、或那個部位還空著的 <b>' + keep + '</b> 件會留著。' : '') + '</p>' +
+      '<div class="pwbtns"><button class="btn ghost" id="sjNo">算 了</button><button class="btn" id="sjYes">賣 掉</button></div>' +
+    '</div>';
+  document.body.appendChild(box);
+  box.querySelector('#sjNo').onclick = () => box.remove();
+  box.querySelector('#sjYes').onclick = () => {
+    box.remove();
+    const ids = new Set(junk.map(x => x.id));
+    Save.d.gold += gold;
+    Save.d.bag = Save.d.bag.filter(x => !ids.has(x.id));
+    Save.put(); paintGear(); Sfx.tick();
+    enhShout('賣掉 ' + junk.length + ' 件，+' + fmtN(gold) + ' 金幣', '#ffe066');
+  };
+  box.onclick = (e) => { if(e.target === box) box.remove(); };
+}
+$('sellAll').onclick = () => { if(Save.d.bag.length) askSellJunk(); };
 $('bagBtn').onclick = () => { paintGear(); panelOpen('gearwin'); };
 $('closeGear').onclick = () => panelClose('gearwin');
 

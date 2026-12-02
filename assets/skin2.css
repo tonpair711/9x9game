@@ -417,3 +417,4 @@ select optgroup{background:#f1f3f6;font-weight:800}
 /* 攻擊／閃避／藥水鈕的小字原本 #5c5c5c 配粉彩漸層底，只有 2.3～2.9 */
 .act small,.shopBuyBtn small{color:#1a1a1a!important;opacity:1}
 .hotslot.empty{color:#b9aed0}
+#buyScroll.no{color:#4a4a4a}

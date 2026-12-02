@@ -962,6 +962,24 @@ body.playing .combatLog{display:block}
 .bi-btns .eq{background:#1e3a5f;color:#fff;border-color:#1e3a5f}
 .bi-btns button:active{transform:translateY(2px)}
 
+/* ===== 每日任務 ===== */
+#questList{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.qrow{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;text-align:left}
+.qrow.done{background:#f4fbf6;border-color:#bfe3c9}
+.qrow .qtop{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.qrow .qname{font-size:15px;font-weight:800;color:#1a1a1a}
+.qrow .qcnt{font-size:13px;font-weight:800;color:#1e3a5f}
+.qbar{height:10px;border-radius:99px;background:#e3e5e8;overflow:hidden}
+.qbar i{display:block;height:100%;border-radius:99px;background:#1e3a5f;transition:width .3s}
+.qrow.done .qbar i{background:#15803d}
+.qrow .qbot{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.qrow .qrew{font-size:13px;color:#333;font-weight:700}
+.qclaim{min-height:44px;min-width:92px;padding:0 14px;border-radius:10px;border:1px solid #1e3a5f;background:#1e3a5f;color:#fff;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit}
+.qclaim:disabled{background:#f1f3f6;border-color:#c9ced6;color:#5c5c5c;cursor:default}
+.qclaim.got{background:#f4fbf6;border-color:#bfe3c9;color:#15803d}
+.qrow.bonus{border:2px dashed #c8a24a;background:#fffaf0}
+.questMsg{min-height:22px;text-align:center;font-size:14px;font-weight:800;color:#15803d;margin-bottom:6px}
+
 /* ===== 魔法 ===== */
 .spell{
   position:absolute;z-index:7;pointer-events:none;height:38%;left:16%;bottom:22%;
@@ -1440,8 +1458,8 @@ body.playing .combat{display:flex}
   .modalbox{padding:18px 14px 14px}
 }
 </style>
-<link rel="stylesheet" href="assets/skin2.css?v=20261202d">
-<script src="assets/chrome-icons.js?v=20261202d" defer></script>
+<link rel="stylesheet" href="assets/skin2.css?v=20261202e">
+<script src="assets/chrome-icons.js?v=20261202e" defer></script>
 </head>
 <body>
 <h1>勇 者 出 擊</h1>
@@ -1464,6 +1482,7 @@ body.playing .combat{display:flex}
            下面 body.arcade #shopBtn{display:...} 那條會完全失效。改用一個獨立 class 讓
            CSS 規則接管顯示/隱藏。 -->
       <button class="chip bagbtn shopbtnHide" id="shopBtn">🛒<span class="lb"> 商店</span></button>
+      <button class="chip bagbtn" id="questBtn">🎯<span class="lb"> 任務</span> <i class="dot2" id="questDot"></i></button>
       <button class="chip bagbtn" id="bagBtn">🎒<span class="lb"> 裝備</span> <i class="dot2" id="bagDot"></i></button>
       <button class="chip iconbtn" id="helpBtn" title="怎麼玩" aria-label="怎麼玩">？</button>
       <button class="chip iconbtn" id="pauseBtn" title="暫停" aria-label="暫停">⏸</button>
@@ -1622,6 +1641,17 @@ body.playing .combat{display:flex}
   </div>
 </div>
 
+<div class="modalwrap" id="questwin">
+  <div class="modalbox">
+    <button class="xbtn" id="questClose" aria-label="關閉">✕</button>
+    <h2>今 日 任 務</h2>
+    <p class="tip" style="text-align:center">每天重新開始，三項都領完還有全勤獎</p>
+    <div id="questList"></div>
+    <div class="questMsg" id="questMsg"></div>
+    <button class="btn" id="questOk">關 閉</button>
+  </div>
+</div>
+
 <div class="modalwrap" id="helpwin">
   <div class="modalbox">
     <button class="xbtn" id="helpClose" aria-label="關閉">✕</button>
@@ -1748,9 +1778,9 @@ body.playing .combat{display:flex}
   </div>
 </div>
 
-<script src="assets/common.js?v=20261202d"></script>
-<script src="assets/topics-extra.js?v=20261202d"></script>
-<script src="assets/stage-rules.js?v=20261202d"></script>
+<script src="assets/common.js?v=20261202e"></script>
+<script src="assets/topics-extra.js?v=20261202e"></script>
+<script src="assets/stage-rules.js?v=20261202e"></script>
 <script>Topic.lang = true;   /* 這一頁做得起注音／字母題（2026-08-27） */</script>
 <script>
 /* 2026-08-30：這幾隻只有攻擊逐幀、沒有待機逐幀（SPR 字典本身要到後面才宣告，
@@ -2731,6 +2761,7 @@ function paintTop(){
   $('expBar').style.width = Save.d.lv >= MAX_LV ? '100%' : (Save.d.exp / Save.needExp() * 100) + '%';
   $('stage').textContent = arcade ? (round + '-' + (wave+1)) : (stageNo + '關 ' + stageQ + '/' + STAGE_Q);
   $('bagDot').classList.toggle('on', hasBetter());
+  $('questDot').classList.toggle('on', Daily.anyReady());
 }
 function hasBetter(){
   return Save.d.bag.some(it => {
@@ -3006,6 +3037,31 @@ function askSellJunk(){
   box.onclick = (e) => { if(e.target === box) box.remove(); };
 }
 $('sellAll').onclick = () => { if(Save.d.bag.length) askSellJunk(); };
+/* ---------- 每日任務視窗 ---------- */
+function paintQuests(msg){
+  $('questList').innerHTML = DAILY_QUESTS.map((qd, i) => {
+    const p = Daily.prog(i), got = Daily.get().claimed[i], ok = Daily.ready(i);
+    return '<div class="qrow' + (got ? ' done' : '') + '">' +
+      '<div class="qtop"><span class="qname">' + qd.n + ' ' + qd.goal + ' ' + qd.unit + '</span><span class="qcnt">' + p + ' / ' + qd.goal + '</span></div>' +
+      '<div class="qbar"><i style="width:' + Math.round(p / qd.goal * 100) + '%"></i></div>' +
+      '<div class="qbot"><span class="qrew">獎勵：' + Daily.rewardText(i) + '</span>' +
+      '<button class="qclaim' + (got ? ' got' : '') + '" data-qc="' + i + '"' + (ok ? '' : ' disabled') + '>' + (got ? '已領取' : ok ? '領取' : '進行中') + '</button></div></div>';
+  }).join('') +
+  '<div class="qrow bonus' + (Daily.get().bonus ? ' done' : '') + '">' +
+    '<div class="qtop"><span class="qname">全勤獎</span><span class="qcnt">' + Daily.get().claimed.filter(Boolean).length + ' / 3</span></div>' +
+    '<div class="qbot"><span class="qrew">三項都領完：' + Daily.bonusText() + '</span>' +
+    '<button class="qclaim' + (Daily.get().bonus ? ' got' : '') + '" data-qc="b"' + (Daily.bonusReady() ? '' : ' disabled') + '>' + (Daily.get().bonus ? '已領取' : Daily.bonusReady() ? '領取' : '未達成') + '</button></div></div>';
+  $('questMsg').textContent = msg || '';
+  paintTop();
+}
+$('questBtn').onclick = () => { paintQuests(); panelOpen('questwin'); };
+$('questClose').onclick = $('questOk').onclick = () => panelClose('questwin');
+$('questwin').onclick = (e) => { if(e.target === $('questwin')) panelClose('questwin'); };
+$('questList').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-qc]'); if(!b || b.disabled) return;
+  const msg = b.dataset.qc === 'b' ? Daily.claimBonus() : Daily.claim(+b.dataset.qc);
+  if(msg){ Sfx.ok(3); paintQuests(msg); }
+});
 $('bagBtn').onclick = () => { paintGear(); panelOpen('gearwin'); };
 $('closeGear').onclick = () => panelClose('gearwin');
 
@@ -4100,6 +4156,7 @@ function answer(v, btn){
        在獎勵手速；這裡不重複疊加傷害加成，只給快答多一點MP——MP原本沒有任何
        跟速度掛勾的獎勵，加這個才是真的多一條回饋管道，不是左手換右手。 */
     combo++;
+    Daily.add('right'); Daily.max('combo', combo);   // 每日任務：答對題數、最高連擊
     const mpGain = took <= 2.5 ? Math.round(MP_PER_ANSWER * 1.5) : MP_PER_ANSWER;
     heroMp = Math.min(maxMp, heroMp + mpGain); paintHeroBar();   // 2026-09-08：答對賺MP，快答多賺一點
     Stats.mark(QQ.key, true);
@@ -4460,6 +4517,7 @@ function killMob(){
   Sfx.win();
   kills++;
   Save.d.totalKill++;
+  Daily.add('kills');                      // 每日任務：打倒敵人數
   let gold = Math.round((18 + wave*8 + (mob.boss ? 70 : 0)) * Math.pow(1.10, round - 1)
                         * (1 + (HERO.gold || 0)));
   if(mob.bonus) gold *= 8;   // 2026-09-03第二十四輪：黃金哥布林，8倍金幣獎勵
@@ -4514,18 +4572,18 @@ function killMob(){
       const before = maxHp; maxHp = P.hp;
       heroHp = Math.min(maxHp, heroHp + (maxHp - before) + 25);   // 升級順便回一點血
       paintHeroBar();
-      showDrop('<b style="color:var(--gold)">升級！Lv ' + Save.d.lv + '</b>' +
+      showDrop('<b>升級！Lv ' + Save.d.lv + '</b>' +
                '<small>攻擊與血量提升，回復 25 點血</small>');
       Sfx.win();
       logMsg('<b>升級了！目前 Lv ' + Save.d.lv + '</b>', 'lv');
     }else if(dropped){
-      showDrop('<b style="color:' + dropped.color + '">' + dropped.icon + ' ' + dropped.name +
-               ' <span class="rar">' + dropped.rarity + '</span></b>' +
+      showDrop('<b>' + dropped.icon + ' ' + dropped.name +
+               ' <span class="rar" style="--rc:' + dropped.color + '">' + dropped.rarity + '</span></b>' +
                '<small>' + gearLine(dropped) + '</small>');
     }
     if(dropped){
-      logMsg('拾獲 <b style="color:' + dropped.color + '">' + dropped.icon + ' ' + dropped.name +
-             ' ' + dropped.rarity + '</b>', 'item');
+      logMsg('拾獲 <b>' + dropped.icon + ' ' + dropped.name +
+             '</b> <span class="rar" style="--rc:' + dropped.color + '">' + dropped.rarity + '</span>', 'item');
     }
     paintTop();
   }, 500);

@@ -12,7 +12,7 @@
    每次要發布（`publish.ps1 -Go`）前先確認這個數字有沒有跟著這次的改動更新，
    跟共用檔的 `?v=` 快取版號是兩件事——`?v=` 只是防瀏覽器快取，這個號碼是給
    Steve／玩家回報問題時對版本用的，八頁角落都看得到（見 common.js 的 pagectrl）。 */
-const GAME_VERSION = '1.6.0';
+const GAME_VERSION = '1.7.0';
 
 const $ = id => document.getElementById(id);
 
@@ -163,7 +163,8 @@ const DEFAULT_SAVE = {
   stageNo:1, stageQ:0,                           // 2026-09-06：過關進度（第幾小關、這一批擊殺幾隻）
                                                   // 原本沒存檔，中途離開回大廳/重整就歸零，導致玩家
                                                   // 湊不滿一批就一直看不到「是否繼續」彈窗
-  totalKill:0, playCount:0, lastPlay:''
+  totalKill:0, playCount:0, lastPlay:'',
+  daily:null                                     // 2026-12-02 每日任務進度（見 Daily），null＝今天還沒開始
 };
 const Save = {
   d: (() => {
@@ -453,6 +454,47 @@ function gearLine(it){
   if(it.cdr) bits.push('技能冷卻 -' + Math.min(30, gearStat(it,'cdr')) + '%');
   return bits.join('　');
 }
+
+/* ---------- 每日任務（2026-12-02）----------
+   參考 Prodigy 的每日／每週任務（Treasure Track）：每天三個小目標，達成就能領獎，三個都領完還有全勤獎，
+   給孩子「今天再玩一下」的理由。進度存在 Save.d.daily，跨日（本機日期）自動歸零。
+   獎勵刻意不送強化卷軸：卷軸價格與掉率是 Steve 定的稀有度（見 scrollPrice），不讓每日任務打破它。 */
+const DAILY_QUESTS = [
+  {k:'right', n:'答對題目', goal:20, unit:'題'},
+  {k:'kills', n:'打倒敵人', goal:5,  unit:'隻'},
+  {k:'combo', n:'連擊達到', goal:10, unit:'連擊'}
+];
+const Daily = {
+  today(){ const t = new Date(); return t.getFullYear() + '-' + String(t.getMonth()+1).padStart(2,'0') + '-' + String(t.getDate()).padStart(2,'0'); },
+  get(){
+    const d = Save.d, t = this.today();
+    if(!d.daily || d.daily.date !== t) d.daily = {date:t, right:0, kills:0, combo:0, claimed:[false,false,false], bonus:false};
+    return d.daily;
+  },
+  add(k, n){ const q = this.get(); q[k] = (q[k] || 0) + (n || 1); },
+  max(k, v){ const q = this.get(); if(v > (q[k] || 0)) q[k] = v; },
+  goldFor(){ return 100 + Save.d.lv * 30; },
+  rewardText(i){ return i === 2 ? '紅藥水 ×3' : this.goldFor() + ' 金幣'; },
+  bonusText(){ return this.goldFor() * 3 + ' 金幣 ＋ 加速藥水 ×2'; },
+  prog(i){ const q = this.get(); return Math.min(DAILY_QUESTS[i].goal, q[DAILY_QUESTS[i].k] || 0); },
+  ready(i){ const q = this.get(); return !q.claimed[i] && this.prog(i) >= DAILY_QUESTS[i].goal; },
+  bonusReady(){ const q = this.get(); return !q.bonus && q.claimed.every(Boolean); },
+  anyReady(){ return DAILY_QUESTS.some((_, i) => this.ready(i)) || this.bonusReady(); },
+  claim(i){
+    if(!this.ready(i)) return '';
+    const q = this.get();
+    if(i === 2) Save.d.potions = (Save.d.potions || 0) + 3; else Save.d.gold += this.goldFor();
+    q.claimed[i] = true; Save.put();
+    return '領到 ' + this.rewardText(i);
+  },
+  claimBonus(){
+    if(!this.bonusReady()) return '';
+    const q = this.get();
+    Save.d.gold += this.goldFor() * 3; Save.d.speedpotions = (Save.d.speedpotions || 0) + 2;
+    q.bonus = true; Save.put();
+    return '全勤獎！領到 ' + this.bonusText();
+  }
+};
 
 /* ---------- 音效（WebAudio 現場合成，不用外部檔案） ---------- */
 let _ac = null;

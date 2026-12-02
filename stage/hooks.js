@@ -73,6 +73,27 @@
     return _hit.apply(this, arguments);
   };
 
+  /* 血歸零：結算卡晚一點出（等主角倒下演完）。over(false) 才算輸；過關與全破不動 */
+  const _over = over;
+  over = function(win){
+    if(!win && live() && S.heroDown){
+      const ms = S.heroDown();
+      const card = $('over');
+      const r = _over.apply(this, arguments);
+      if(ms){ clearTimeout(window.__overT); card.classList.remove('on'); window.__overT = setTimeout(() => card.classList.add('on'), ms + 350); }
+      return r;
+    }
+    return _over.apply(this, arguments);
+  };
+
+  /* 重新開始：倒下的主角要站起來（位移／旋轉歸零、姿勢回待機、結算卡計時取消） */
+  const _start = start;
+  start = function(){
+    if(S.scene){ S.scene.tweens.killTweensOf(S.off); Object.assign(S.off, { x:0, y:0, sx:1, sy:1, rot:0 }); S.pose2 = null; }
+    clearTimeout(window.__overT);
+    return _start.apply(this, arguments);
+  };
+
   const _hurt = heroHurtAnim;
   heroHurtAnim = function(){
     if(live()){ S.heroHurt(); S.setPose('hurt', 700); }

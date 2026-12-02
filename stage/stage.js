@@ -79,6 +79,14 @@
       if(mOk) this.place(this.mob, mk, mEl, wr, sc, time, 1.7, 0.92, S.mOff, S.mp);
       this.mob.setVisible(!!mOk);
       document.body.classList.toggle('stM', !!mOk);
+      /* 姿勢圖預載（2026-12-02）：原本第一次用到才開始載，慢網路時第一次普攻、被打、勝利都只顯示待機圖。
+         一次只載一張（want 的規則），而且等怪物圖到位後才補，不跟怪物搶頻寬 */
+      if(hOk && mOk && S.poseMeta && !this.load.isLoading()){
+        for(const n of ['swing', 'wind', 'follow', 'hurt', 'win', 'cast']){
+          const pk = hk + '_' + n;
+          if(S.poseMeta[pk] && !this.textures.exists(pk) && !S.bad[pk]){ this.want(pk, 'assets2/' + pk + '.webp'); break; }
+        }
+      }
     }
     /* 自動降級：連續約 1 秒低於 40fps 就開省電模式（特效粒子減半、殘影減半），回到 55fps 以上才關 */
     watchFps(time){

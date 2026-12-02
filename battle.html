@@ -1458,8 +1458,8 @@ body.playing .combat{display:flex}
   .modalbox{padding:18px 14px 14px}
 }
 </style>
-<link rel="stylesheet" href="assets/skin2.css?v=20261202e">
-<script src="assets/chrome-icons.js?v=20261202e" defer></script>
+<link rel="stylesheet" href="assets/skin2.css?v=20261202f">
+<script src="assets/chrome-icons.js?v=20261202f" defer></script>
 </head>
 <body>
 <h1>勇 者 出 擊</h1>
@@ -1778,9 +1778,9 @@ body.playing .combat{display:flex}
   </div>
 </div>
 
-<script src="assets/common.js?v=20261202e"></script>
-<script src="assets/topics-extra.js?v=20261202e"></script>
-<script src="assets/stage-rules.js?v=20261202e"></script>
+<script src="assets/common.js?v=20261202f"></script>
+<script src="assets/topics-extra.js?v=20261202f"></script>
+<script src="assets/stage-rules.js?v=20261202f"></script>
 <script>Topic.lang = true;   /* 這一頁做得起注音／字母題（2026-08-27） */</script>
 <script>
 /* 2026-08-30：這幾隻只有攻擊逐幀、沒有待機逐幀（SPR 字典本身要到後面才宣告，
@@ -4974,8 +4974,8 @@ $('sfContinue').onclick = () => {
 $('sfRest').onclick = () => { Save.put(); location.href = 'index.html'; };
 $('sfLoginBtn').onclick = () => { Save.put(); location.href = 'index.html'; };
 
-$('start').onclick = start;
-$('again').onclick = start;
+$('start').onclick = () => start();   // 點擊時才查 start，舞台層 hooks.js 會包裝它（倒下的主角要站起來）
+$('again').onclick = () => start();
 $('ultBtn').onclick = useUlt;
 $('actAtk').onclick = playerAttack;
 $('actDodge').onclick = dodge;

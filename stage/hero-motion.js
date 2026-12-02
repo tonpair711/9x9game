@@ -68,6 +68,22 @@
   };
 
   /* 主角受擊：紅色閃一下、往後仰再彈回 */
+  /* 血歸零：先往後縮一下，再以腳底為軸往前趴倒、停住不回來（下一場開始時 reset）。
+     主角站在戰場最左邊，往後倒會倒出畫面被切掉，所以往怪物的方向倒。總長約 900ms，over() 會等它演完才跳結算卡 */
+  S.heroDown = function(){
+    const sc = S.scene; if(!sc || !sc.hero.visible) return 0;
+    const h = sc.hero, o = S.off;
+    sc.tweens.killTweensOf(o); reset(o);
+    flashOver(sc, h, 0xff6a6a, .8, 200);
+    S.setPose('hurt', 2500);
+    sc.tweens.chain({ targets:o, tweens:[
+      { x:-12, y:-8, rot:-8, sx:.96, sy:1.05, duration:140, ease:'Quad.easeOut' },
+      { x:8, y:0, rot:84, sx:1, sy:.96, duration:520, ease:'Cubic.easeIn' },
+      { rot:76, duration:110, ease:'Quad.easeOut' },
+      { rot:84, duration:110, ease:'Quad.easeIn' }
+    ] });
+    return 880;
+  };
   S.heroHurt = function(){
     const sc = S.scene; if(!sc || !sc.hero.visible) return;
     const h = sc.hero, o = S.off;

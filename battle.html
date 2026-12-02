@@ -1458,8 +1458,9 @@ body.playing .combat{display:flex}
   .modalbox{padding:18px 14px 14px}
 }
 </style>
-<link rel="stylesheet" href="assets/skin2.css?v=20261202f">
-<script src="assets/chrome-icons.js?v=20261202f" defer></script>
+<link rel="stylesheet" href="assets/skin2.css?v=20261202g">
+<link rel="stylesheet" href="assets/roguelite.css?v=20261202g">
+<script src="assets/chrome-icons.js?v=20261202g" defer></script>
 </head>
 <body>
 <h1>勇 者 出 擊</h1>
@@ -1778,9 +1779,10 @@ body.playing .combat{display:flex}
   </div>
 </div>
 
-<script src="assets/common.js?v=20261202f"></script>
-<script src="assets/topics-extra.js?v=20261202f"></script>
-<script src="assets/stage-rules.js?v=20261202f"></script>
+<script src="assets/common.js?v=20261202g"></script>
+<script src="assets/roguelite.js?v=20261202g"></script>
+<script src="assets/topics-extra.js?v=20261202g"></script>
+<script src="assets/stage-rules.js?v=20261202g"></script>
 <script>Topic.lang = true;   /* 這一頁做得起注音／字母題（2026-08-27） */</script>
 <script>
 /* 2026-08-30：這幾隻只有攻擊逐幀、沒有待機逐幀（SPR 字典本身要到後面才宣告，
@@ -2760,7 +2762,8 @@ function paintTop(){
   $('gold').textContent = fmtN(Save.d.gold);
   $('expBar').style.width = Save.d.lv >= MAX_LV ? '100%' : (Save.d.exp / Save.needExp() * 100) + '%';
   $('stage').textContent = arcade ? (round + '-' + (wave+1)) : (stageNo + '關 ' + stageQ + '/' + STAGE_Q);
-  $('bagDot').classList.toggle('on', hasBetter());
+  $('bagDot').classList.toggle('on', hasBetter() || Save.allocLeft() > 0);   // 有更好的裝備，或還有能力點沒分
+  Run.hud();
   $('questDot').classList.toggle('on', Daily.anyReady());
 }
 function hasBetter(){
@@ -2829,6 +2832,7 @@ function paintGear(){
       '</div>';
   }).join('');
 
+  Run.paintStats();
   $('autoEq').classList.toggle('no', !hasBetter());
   $('sellAll').classList.toggle('no', !junkItems().length);
 
@@ -3297,7 +3301,7 @@ let skillsExpanded = false;
    的限制拿掉——兩模式共用同一份完整20顆 SKILLS，都依 Save.d.lv 解鎖。 */
 function paintSkills(){
   const box = $('skills');
-  const list = skillsExpanded ? SKILLS : SKILLS.filter(s => Save.d.lv >= s.lv);
+  const list = skillsExpanded ? SKILLS : SKILLS.filter(s => Run.lvOK(s));
   const keys = list.map(s => s.key).join(',');
   if(box.dataset.keys !== keys){
     box.dataset.keys = keys;
@@ -3314,7 +3318,7 @@ function paintSkills(){
   [...box.children].forEach(b => {
     const sk = SKILLS.find(x => x.key === b.dataset.k);
     if(!sk) return;
-    const locked = Save.d.lv < sk.lv;
+    const locked = !Run.lvOK(sk);
     b.classList.toggle('locked', locked);
     b.querySelector('i').textContent = locked ? ('Lv ' + sk.lv) : '';
     const left = Math.max(0, (skillState[sk.key] || 0) - performance.now());
@@ -3367,7 +3371,7 @@ function autofillHotbar(){
   const on = new Set(Save.d.hotkeys.filter(Boolean));
   for(let i = 0; i < 4; i++){
     if(Save.d.hotkeys[i] != null) continue;
-    const cand = pool.find(s => Save.d.lv >= s.lv && !on.has(s.key));
+    const cand = pool.find(s => Run.lvOK(s) && !on.has(s.key));
     if(!cand) break;
     Save.d.hotkeys[i] = cand.key; on.add(cand.key);
   }
@@ -3386,7 +3390,7 @@ function paintHotbar(){
     }
     if(info.kind === 'skill'){
       const sk = info.sk;
-      const locked = Save.d.lv < sk.lv;
+      const locked = !Run.lvOK(sk);
       const left = Math.max(0, (skillState[sk.key] || 0) - performance.now());
       const total = (sk.cd * ((typeof HERO !== 'undefined' && HERO.cdMul) || 1) *
         (1 - ((typeof P !== 'undefined' && P.cdr) || 0) / 100)) || sk.cd;
@@ -3440,7 +3444,7 @@ function buildHotPicker(){
       '<span style="font-size:20px">' + p.icon + '</span><b>' + p.name + '</b></button>';
   }).join('');
   $('hotPickSkills').innerHTML = SKILLS.map(s => {
-    const locked = Save.d.lv < s.lv, on = Save.d.hotkeys.includes(s.key);
+    const locked = !Run.lvOK(s), on = Save.d.hotkeys.includes(s.key);
     return '<button class="hotPick' + (locked ? ' locked' : '') + (on ? ' on' : '') +
       '" data-src="' + s.key + '"' + (locked ? ' disabled' : '') + '>' +
       '<span style="font-size:18px">' + s.icon + '</span><b>' + s.name + '</b>' +
@@ -3481,7 +3485,7 @@ $('hotwin').onclick = e => { if(e.target === $('hotwin')) panelClose('hotwin'); 
 function useSkill(key){
   if(paused) return;
   const sk = SKILLS.find(x => x.key === key);
-  if(!sk || !running || Save.d.lv < sk.lv) return;
+  if(!sk || !running || !Run.lvOK(sk)) return;
   if((skillState[key] || 0) > performance.now()) return;
   if(skillBusy()) return;                                   // 2026-09-03 Steve：施法中不能再放下一個技能
   if(heroMp < sk.mp) return;                                // 2026-09-09：MP不夠不能放（兩模式都套用）
@@ -3520,7 +3524,7 @@ function useSkill(key){
         if(!running) return;
         /* 連段：旋風斬打中有破綻印記的目標會引爆，傷害大幅提高並消耗印記 */
         const combo = key === 'whirl' && mobMarkedUntil > performance.now();
-        const dmg = Math.round(P.atk * sk.mult * (combo ? MARK_MULT : 1) * (P.spell || 1) + 8);
+        const dmg = Math.round(P.atk * sk.mult * (combo ? MARK_MULT : 1) * (P.spell || 1) * Run.skMul() + 8);
         if(combo){
           mobMarkedUntil = 0;
           comboShout('引爆連段！', '#ffe066');
@@ -3624,6 +3628,9 @@ function newQ(){
     return;
   }
   if(arcade) return newTurn();
+  /* 保險：實際上沒有任何視窗開著，卻還卡在「介面自動暫停」，就放開（計數對不上時的最後防線） */
+  if(uiAutoPaused && !document.querySelector('.modalwrap.on, .gearwin.on, .pwwrap, #pausewin.on')){ openPanels = 0; uiAutoPaused = false; setPause(false, true); }
+  if(Run.gate(newQ)) return;     // 肉鴿機制：有待選強化／待分配能力點，先處理完再出題
   QQ = makeQ(mob.weak, QQ);                   // 題型（乘法／加法／減法／注音／字母）是大廳與這裡都能選的
                                                // 傳上一題（QQ 舊值）進去，避免連兩題長得一樣
   qa = QQ.a; qb = QQ.b; ans = QQ.ans;
@@ -4157,6 +4164,7 @@ function answer(v, btn){
        跟速度掛勾的獎勵，加這個才是真的多一條回饋管道，不是左手換右手。 */
     combo++;
     Daily.add('right'); Daily.max('combo', combo);   // 每日任務：答對題數、最高連擊
+    Run.onCorrect();                                 // 肉鴿機制：累計答對、滿 10 題記一次待選強化
     const mpGain = took <= 2.5 ? Math.round(MP_PER_ANSWER * 1.5) : MP_PER_ANSWER;
     heroMp = Math.min(maxMp, heroMp + mpGain); paintHeroBar();   // 2026-09-08：答對賺MP，快答多賺一點
     Stats.mark(QQ.key, true);
@@ -4170,7 +4178,7 @@ function answer(v, btn){
     else if(bombActive) { explodeBomb(); return; }        // 理論上tick()會先偵測到逾時，這裡是保險
     const speed = Math.max(1, Math.round((ANSWER_TIME - took) * 0.9));
     const isCrit = Math.random()*100 < P.crit;
-    let dmg = Math.round((P.atk*0.7 + speed) * (isWeak ? 2 : 1) * (1 + Math.min(combo,8)*0.06*(arcade ? 1 : StageRules.comboX(stageNo))) * (isCrit ? 1.8 : 1) * (bombBonus ? 1.5 : 1));
+    let dmg = Math.round((P.atk*0.7 + speed) * (isWeak ? 2 : 1) * (1 + Math.min(combo,8)*0.06*(arcade ? 1 : StageRules.comboX(stageNo)) * Run.comboMul()) * (isCrit ? Run.critMul() : 1) * (bombBonus ? 1.5 : 1));
     const tier = comboVisualTier(combo);
     const useFinisher = finisherReady;           // combo三階段視覺／終結技，跟娛樂模式共用同一套（Steve已確認練習模式也開放）
     Sfx.ok(combo);
@@ -4446,7 +4454,7 @@ function mobAttack(){
     taken++;
     mobHitFx();
     heroHurtAnim();
-    const raw = mob.atk * (arcade ? D().dmg : 1) * (1 - (HERO.reduce || 0));
+    const raw = mob.atk * (arcade ? D().dmg : 1) * (1 - (HERO.reduce || 0)) * (arcade ? 1 : Run.defMul());
     heroHp = Math.max(0, heroHp - Math.max(1, Math.round(raw)));
     if(HERO.hitUlt){ ult = Math.min(100, ult + HERO.hitUlt * ULT_GAIN_MUL); paintUlt(); }   // 鐵壁衛士被打會回必殺
     if(arcade) { combo = 0; finisherFiredAt = 0; comboAura(0); comboVisualTier(0); finisherReady = false; }
@@ -4456,6 +4464,7 @@ function mobAttack(){
     F().classList.remove('cam2'); void F().offsetWidth; F().classList.add('cam2');
     setTimeout(()=>F().classList.remove('cam2'), 420);
     Char.react(false);
+    if(heroHp <= 0 && !arcade && Run.tryRevive()){ setTimeout(newQ, 900); return; }   // 復活之光
     if(heroHp <= 0) return over(false);
     setTimeout(newQ, 700);
   };
@@ -4521,12 +4530,14 @@ function killMob(){
   let gold = Math.round((18 + wave*8 + (mob.boss ? 70 : 0)) * Math.pow(1.10, round - 1)
                         * (1 + (HERO.gold || 0)));
   if(mob.bonus) gold *= 8;   // 2026-09-03第二十四輪：黃金哥布林，8倍金幣獎勵
+  if(mob.elite) gold *= 2;   // 精英怪：金幣加倍
+  if(!arcade) gold = Math.round(gold * Run.goldMul());
   if(!arcade) gold = Math.round(gold * StageRules.goldMult(stageNo));   // 本關規則的金幣加成
-  const exp  = Math.round(mob.exp * Math.pow(1.15, round - 1));   // 經驗成長比血量快，見 setMob 的說明
+  const exp  = Math.round(mob.exp * Math.pow(1.15, round - 1) * (mob.elite ? 2 : 1) * (arcade ? 1 : Run.expMul()));   // 經驗成長比血量快，見 setMob 的說明
   Save.d.gold += gold;
   earnGold += gold; earnExp += exp;
   const ups = Save.addExp(exp);
-  if(ups > 0) autofillHotbar();          // 升級解鎖新技能 → 熱鍵列有空格就自動遞補
+  if(ups > 0){ autofillHotbar(); if(!arcade) Run.onLevelUp(); }   // 升級解鎖新技能 → 熱鍵列有空格就自動遞補；旗標要當下就設，下一題出現前的關口才攔得到
   if(mob.bonus){
     comboShout('💰 黃金哥布林！大量金幣！', '#ffd23d');
     logMsg('打倒了 <b style="color:#ffd23d">💰 黃金哥布林</b>，獲得 <b>8 倍</b>金幣！', 'gold');
@@ -4558,7 +4569,7 @@ function killMob(){
 
   // 掉裝備：打越後面越容易出好貨
   let dropped = null;
-  if(Math.random() < dropChance(mob)){
+  if(Math.random() < dropChance(mob) * (mob.elite ? 1.5 : 1) * (arcade ? 1 : Run.luckMul())){
     dropped = rollGear(Save.d.lv, (round-1)*0.25 + (mob.boss ? 0.6 : 0));
     Save.d.bag.push(dropped);
     drops.push(dropped);
@@ -4573,7 +4584,7 @@ function killMob(){
       heroHp = Math.min(maxHp, heroHp + (maxHp - before) + 25);   // 升級順便回一點血
       paintHeroBar();
       showDrop('<b>升級！Lv ' + Save.d.lv + '</b>' +
-               '<small>攻擊與血量提升，回復 25 點血</small>');
+               '<small>獲得 2 點能力點，回復 25 點血</small>');
       Sfx.win();
       logMsg('<b>升級了！目前 Lv ' + Save.d.lv + '</b>', 'lv');
     }else if(dropped){
@@ -4677,6 +4688,13 @@ function setMob(){
      耐玩度機制，血量砍到3成（速戰速決）、打倒給8倍金幣，娛樂模式限定、Boss不算（Boss
      本身就是階段性亮點，不該被蓋掉）。純粹疊在既有mob物件上（mob={...MOBS[wave]}那個
      複製品，不動MOBS原始資料），不用另外開一套怪物/題目系統，風險最小。 */
+  /* 2026-12-02 怪物更強：練習模式再乘上「第幾隻」的成長；每批第 3 隻是精英（血 ×1.6、攻 ×1.35、金幣經驗 ×2） */
+  if(!arcade){
+    mob.elite = Run.isElite(stageNo, stageQ, mob);
+    mob.atk = Math.round(mob.atk * Run.monAtkMul(stageNo, mob));
+    mob.hp  = Math.round(mob.hp  * Run.monHpMul(stageNo, mob));
+    if(mob.elite) mob.name = '精英 ' + mob.name;
+  }
   mob.bonus = arcade && !mob.boss && Math.random() < 0.07;
   if(mob.bonus) mob.hp = Math.max(1, Math.round(mob.hp * 0.3));
   mobHp = mob.hp;
@@ -4693,6 +4711,7 @@ function setMob(){
   $('mobWrap').classList.toggle('evenshield', evenShield > 0);
   $('mobWrap').classList.toggle('bonus', !!mob.bonus);
   if(mob.bonus) comboShout('💰 黃金哥布林出現！', '#ffd23d');
+  if(mob.elite) comboShout('⚠ 精英怪出現！', '#ff6a6a');
   $('mobFlip').classList.toggle('flip', !!mob.flip);   // 背對主角的怪物：CSS 鏡像，不動原始圖檔
   const mel = $('mob');
   /* 2026-08-24 修「空戰鬥畫面」：`mobDie` 是 forwards 動畫，最後一格 opacity:0。
@@ -4964,7 +4983,7 @@ function stageFinale(isFinal){
 }
 $('sfContinue').onclick = () => {
   $('stageFinale').classList.remove('on');
-  if(pendingFinal) stageNo = 1; else stageNo++;
+  if(pendingFinal){ stageNo = 1; Run.newRun(); } else stageNo++;
   stageQ = 0; stagePending = null; pendingFinal = false;
   stageRight = 0; stageWrong = 0; stageWrongList = [];
   Save.d.stageNo = stageNo; Save.d.stageQ = stageQ; Save.put();
@@ -5032,11 +5051,15 @@ function paintTip(){
    用開啟計數處理疊開的情形；silent 讓 setPause 不要跳出「暫停中」那個彈窗。 */
 let openPanels = 0, uiAutoPaused = false;
 function panelOpen(id){
+  /* 2026-12-02：只在「這個視窗原本沒開」時才計數。以前重複開同一個視窗（或強化視窗跟升級視窗前後腳連開）
+     會多算一次，關的時候只減一次，openPanels 永遠卡在 1，遊戲停在暫停再也動不了（模擬器 60% 正確率抓到） */
+  if($(id).classList.contains('on')) return;
   $(id).classList.add('on');
   openPanels++;
   if(running && !paused && !uiAutoPaused){ uiAutoPaused = true; setPause(true, true); }
 }
 function panelClose(id){
+  if(!$(id).classList.contains('on')) return;   // 本來就沒開，不要多減
   $(id).classList.remove('on');
   openPanels = Math.max(0, openPanels - 1);
   if(openPanels === 0 && uiAutoPaused){ uiAutoPaused = false; setPause(false, true); }
@@ -5129,6 +5152,8 @@ setTimeout(()=>heroFrame('ready'), 300);
 paintGear();
 setMob(); paintTimer(); paintUlt();
 maxHp = P.hp; heroHp = P.hp;
+Run.init();   // 肉鴿機制：載入本輪強化、畫能力加點區與戰場任務列
+P = Save.power(); maxHp = P.hp; heroHp = P.hp;   // 強化會改能力，init 之後重算一次
 paintHeroBar();
 
 </script>

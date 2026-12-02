@@ -1,0 +1,46 @@
+/* 肉鴿機制的畫面（強化三選一、能力加點、戰場任務列）。白底深字，跟全站淺色主題一致 */
+.perkbox{width:min(94vw,440px);max-height:92vh;overflow:auto}
+#perkCards{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.perkCard{position:relative;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:72px;padding:12px 40px 12px 14px;
+  border-radius:14px;border:2px solid var(--cc,#1e3a5f);background:#fff;color:#1a1a1a;cursor:pointer;font-family:inherit}
+.perkCard:active{transform:translateY(2px)}
+@media (hover:hover){.perkCard:hover{background:#f6f8fb}}
+.pcTop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pcTop b{font-size:17px;font-weight:800;color:#1a1a1a}
+.pcCat{font-style:normal;font-size:12px;font-weight:800;color:#fff;background:var(--cc);border-radius:6px;padding:1px 8px}
+.pcTier{font-style:normal;font-size:12px;font-weight:800;color:#fff;background:var(--tc);border-radius:99px;padding:1px 9px;margin-left:auto}
+.pcText{font-size:14px;line-height:1.5;color:#333;font-weight:600}
+.pcKey{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;font-size:13px;font-weight:800;color:#5c5c5c;
+  width:24px;height:24px;border-radius:6px;border:1px solid #c9ced6;display:none;align-items:center;justify-content:center}
+@media (hover:hover) and (pointer:fine){.pcKey{display:flex}}
+.perkSum{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.perkSum span{font-size:12px;font-weight:700;color:#1e3a5f;background:#eef3fa;border:1px solid #d3deee;border-radius:99px;padding:2px 10px}
+.perkSum span.none{background:#f1f3f6;border-color:#e3e5e8;color:#5c5c5c;border-radius:10px}
+.statBox{margin:10px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fafbfc;text-align:left}
+.statBox h3{font-size:14px;color:#1e3a5f;margin:0 0 8px;font-weight:800}
+.statBox h3 + .perkSum{margin:0 0 2px}
+.statBox h3:not(:first-child){margin-top:12px}
+.stLeft{font-size:14px;font-weight:700;color:#333;display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
+.stLeft b{font-size:22px;color:#1e3a5f}
+.stLeft span{font-size:12px;color:#5c5c5c;font-weight:600}
+.stRow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px dashed #e3e5e8}
+.stName{flex:1;display:flex;flex-direction:column;gap:1px}
+.stName b{font-size:16px;font-weight:800;color:#1a1a1a}
+.stName small{font-size:12px;color:#5c5c5c;font-weight:600}
+.stAdd{min-width:64px;min-height:44px;border-radius:10px;border:1px solid #1e3a5f;background:#1e3a5f;color:#fff;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit}
+.stAdd:disabled{background:#f1f3f6!important;border-color:#c9ced6;color:#4a4a4a!important;cursor:default}
+.stReset{margin-top:8px;width:100%;min-height:40px;border-radius:10px;border:1px solid #c9ced6;background:#fff;color:#1e3a5f;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit}
+.stReset:disabled{color:#4a4a4a!important;background:#f1f3f6!important}
+/* 戰場上的任務列：放在戰場內上方，半透明深底白字，不佔版面高度 */
+#runHud{position:absolute;left:50%;top:68px;transform:translateX(-50%);z-index:9;display:flex;gap:10px;align-items:center;pointer-events:none;
+  background:#12081ccc;color:#fff;border-radius:99px;padding:3px 12px;font-size:12px;font-weight:800;white-space:nowrap;max-width:96%}
+#runHud[hidden]{display:none}
+#runHud .rhPerk{display:flex;align-items:center;gap:6px}
+#runHud i{display:block;width:44px;height:6px;border-radius:99px;background:#ffffff40;overflow:hidden}
+#runHud u{display:block;height:100%;background:#ffd23d;border-radius:99px;transition:width .25s}
+@media (max-width:420px){#runHud{font-size:11px;gap:7px;padding:3px 9px;top:66px}#runHud i{width:32px}}
+
+.allocBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.allocBtns .btn{margin:0;min-height:46px}
+/* 裝備頁裡全站有一條 .gearwin button:disabled{color:#70706c!important}（對比 4.28），能力點區的停用鈕要比它更具體才蓋得過 */
+.gearwin .statBox .stReset:disabled,.gearwin .statBox .stAdd:disabled{color:#4a4a4a!important;background:#f1f3f6!important;border:1px solid #c9ced6!important}

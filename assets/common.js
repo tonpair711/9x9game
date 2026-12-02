@@ -12,7 +12,7 @@
    每次要發布（`publish.ps1 -Go`）前先確認這個數字有沒有跟著這次的改動更新，
    跟共用檔的 `?v=` 快取版號是兩件事——`?v=` 只是防瀏覽器快取，這個號碼是給
    Steve／玩家回報問題時對版本用的，八頁角落都看得到（見 common.js 的 pagectrl）。 */
-const GAME_VERSION = '1.7.1';
+const GAME_VERSION = '1.8.0';
 
 const $ = id => document.getElementById(id);
 
@@ -139,6 +139,10 @@ function emptyGear(){ const g={}; for(const k of GEAR_SLOTS) g[k]=null; return g
 function fixGear(d){
   if(!Array.isArray(d.bag)) d.bag = [];   // 存檔壞掉（bag 為空值）時補回，否則掉寶就會當機
   for(const k of ['gold','exp','lv','totalKill']) if(k in d && !Number.isFinite(+d[k])) d[k] = 0; else if(k in d) d[k] = +d[k];
+  /* 能力點：舊存檔沒有這欄；數字壞掉或加的點數超過「每級 2 點」的上限就整個歸零（防亂改存檔），不是偷偷截斷 */
+  const al = Object.assign({str:0, def:0, vit:0}, (d.alloc && typeof d.alloc === 'object') ? d.alloc : {});
+  for(const k of ['str','def','vit']) al[k] = Math.max(0, Math.floor(+al[k] || 0));
+  d.alloc = (al.str + al.def + al.vit) > Math.max(0, ((+d.lv || 1) - 1) * 2) ? {str:0, def:0, vit:0} : al;
   d.gear = Object.assign(emptyGear(), d.gear || {});
   for(const k of Object.keys(d.gear)) if(!GEAR_SLOTS.includes(k)) delete d.gear[k];
   return d;
@@ -164,7 +168,9 @@ const DEFAULT_SAVE = {
                                                   // 原本沒存檔，中途離開回大廳/重整就歸零，導致玩家
                                                   // 湊不滿一批就一直看不到「是否繼續」彈窗
   totalKill:0, playCount:0, lastPlay:'',
-  daily:null                                     // 2026-12-02 每日任務進度（見 Daily），null＝今天還沒開始
+  daily:null,                                    // 2026-12-02 每日任務進度（見 Daily），null＝今天還沒開始
+  alloc:{str:0, def:0, vit:0},                   // 2026-12-02 能力點：力量／防禦／體力（永久，每升一級得 2 點，可重洗）
+  run:null                                       // 2026-12-02 本輪冒險的強化（答對 10 題三選一，見 assets/roguelite.js），全破 50 隻後歸零
 };
 const Save = {
   d: (() => {
@@ -206,6 +212,10 @@ const Save = {
     this.put();
   },
   needExp(){ return expReq(this.d.lv); },
+  /* 還沒分配的能力點＝（等級-1）×2 － 已加的；不另外存，所以舊存檔升過的級也算 */
+  allocLeft(){ const a = this.d.alloc || {str:0, def:0, vit:0}; return Math.max(0, (this.d.lv - 1) * 2 - (a.str + a.def + a.vit)); },
+  /* 防禦點數換成減傷比例：每點約 2%，越疊越慢，上限 60% */
+  allocDef(){ const a = this.d.alloc || {def:0}; return Math.min(.6, 1 - Math.pow(.98, a.def)); },
   /* 基礎能力＋裝備加成 */
   power(){
     const g = this.d.gear, h = heroOf(this.d.hero);
@@ -222,7 +232,17 @@ const Save = {
       atk += gearStat(it,'atk'); hp += gearStat(it,'hp');
       crit += gearStat(it,'crit'); ult += gearStat(it,'ult'); cdr += gearStat(it,'cdr');
     }
-    return {atk, hp: Math.max(40, hp), mp: Math.max(10, mp), crit, ult, cdr: Math.min(30, cdr), spell: h.spell, hero: h};
+    /* 2026-12-02 能力點（永久）：力量 +2 攻擊、體力 +8 血量 */
+    const al = this.d.alloc || {str:0, def:0, vit:0};
+    atk += al.str * 2; hp += al.vit * 8;
+    /* 本輪強化（roguelite.js 的 Run；只有戰鬥頁載入它，大廳沒有就略過） */
+    let capCdr = 30;
+    const R = (typeof window !== 'undefined' && window.Run && window.Run.mods) ? window.Run.mods() : null;
+    if(R){
+      atk = Math.round(atk * (1 + R.atk)); hp = Math.round(hp * (1 + R.hp));
+      crit += R.crit; cdr += R.skcd; capCdr = 45;
+    }
+    return {atk, hp: Math.max(40, hp), mp: Math.max(10, mp), crit: Math.min(75, crit), ult, cdr: Math.min(capCdr, cdr), spell: h.spell, hero: h};
   },
   addExp(n){
     if(this.d.lv >= MAX_LV){ this.d.exp = 0; this.put(); return 0; }
